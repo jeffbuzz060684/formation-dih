@@ -1,7 +1,9 @@
-// test-harness.js — DIH Formation & Inter v12 — harnais de tests
+// test-harness.js — DIH Formation & Inter v13 — harnais de tests
 // Usage : node test-harness.js (à la racine du dépôt)
 // Vérifie : structure index.html, cœur de données, rendu app, interactions,
 // checklists, quiz, persistance, accordéons v3, PWA (sw/manifest/version/workflow), icônes.
+// v13 : scroll en haut au changement d'onglet/pompe, accordéon photos compté,
+// metas iOS, thème système, accessibilité (aria-expanded/aria-current/clavier), CI.
 // Compatibilité : node >= 18 ; aussi exécutable en sandbox avec fs stubbé.
 
 var fs = null;
@@ -68,6 +70,21 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("v3: focus visible (a11y)", index.indexOf(":focus-visible") !== -1);
   ok("v3: accordéons (CSS)", index.indexOf(".accbody") !== -1);
   ok("v3: donut progression (CSS)", index.indexOf(".donut-fg") !== -1);
+  ok("v13: meta mobile-web-app-capable", index.indexOf('name="mobile-web-app-capable" content="yes"') !== -1);
+  ok("v13: meta apple-mobile-web-app-capable", index.indexOf('name="apple-mobile-web-app-capable" content="yes"') !== -1);
+  ok("v13: meta iOS status bar black-translucent", index.indexOf('name="apple-mobile-web-app-status-bar-style" content="black-translucent"') !== -1);
+  ok("v13: meta iOS title DIH F&I", index.indexOf('name="apple-mobile-web-app-title" content="DIH F&I"') !== -1);
+  ok("v13: thème système (prefers-color-scheme) dans le early script", index.indexOf("prefers-color-scheme: light") !== -1);
+  ok("v13: contraste .src sombre #94a3b8", index.indexOf(".src { font-size: 0.72rem; color: #94a3b8;") !== -1);
+  ok("v13: contraste .src clair #64748b", index.indexOf('html[data-theme="light"] .src { color: #64748b; }') !== -1);
+  ok("v13: aria-expanded généré par accCard", index.indexOf('aria-expanded="\' + (open ? "true" : "false") + \'"') !== -1);
+  ok("v13: aria-current page sur l'onglet actif", index.indexOf('aria-current="page"') !== -1);
+  ok("v13: schémas/photos focusables (role+tabindex+aria-label)", cnt(index, /class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="/g) === 8);
+  ok("v13: activation clavier Enter/Espace sur les schémas", index.indexOf('addEventListener("keydown"') !== -1 && index.indexOf('k === "Enter"') !== -1);
+  ok("v13: scrollTop() avec garde window.scrollTo", index.indexOf("function scrollTop()") !== -1 && index.indexOf('typeof window.scrollTo === "function"') !== -1);
+  ok("v13: scrollTop appelé dans setTab et setPump", index.indexOf("saveUI();\n    render();\n    scrollTop();") !== -1 && index.indexOf('function setPump(id) { APP.pump = id; render(); scrollTop(); }') !== -1);
+  ok("v13: accordionCount inclut NOTICE_PHOTOS", index.indexOf("var photos = (D.NOTICE_PHOTOS && D.NOTICE_PHOTOS[docs[d].id]) ? 1 : 0;") !== -1);
+  ok("v13: systemTheme() + choix manuel prioritaire", index.indexOf("function systemTheme()") !== -1 && index.indexOf('if (t === "light" || t === "dark") return t;') !== -1);
 
   // ============================================================
   // 2. STUBS DOM + évaluation des scripts
@@ -83,7 +100,7 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   var fetchCalls = [];
   var fetch = function (url, opts) {
     fetchCalls.push(url);
-    return Promise.resolve({ json: function () { return Promise.resolve({ app: "formation-dih", version: "v12", date: "2026-12-23" }); } });
+    return Promise.resolve({ json: function () { return Promise.resolve({ app: "formation-dih", version: "v13", date: "2026-12-23" }); } });
   };
   var APP_EL = { innerHTML: "", querySelectorAll: function (sel) { return QSA(this.innerHTML, sel.slice(1, -1)); } };
   var BADGE_EL = { textContent: "💾 Hors ligne" };
@@ -101,6 +118,10 @@ function cnt(html, re) { return (html.match(re) || []).length; }
     querySelector: function (sel) { return null; }
   };
   var win = { location: { href: "https://jeffbuzz060684.github.io/formation-dih/" } };
+  // v13 : espion sur window.scrollTo (l'app doit remettre le scroll en haut
+  // au changement d'onglet/pompe, jamais lors d'un simple cochage d'étape).
+  win.scrollCalls = [];
+  win.scrollTo = function (x, y) { win.scrollCalls.push([x, y]); };
   var window = win; win.window = win;
 
   function QSA(html, attr) {
@@ -334,8 +355,8 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   // ============================================================
   await null; await null; await null; await null;
   ok("badge: fetch version.json", fetchCalls.length >= 1 && fetchCalls[0] === "version.json");
-  ok("badge: texte 💾 Hors ligne · v12", BADGE_EL.textContent === "💾 Hors ligne · v12");
-  ok("badge: APP.version v12", A.APP.version === "v12");
+  ok("badge: texte 💾 Hors ligne · v13", BADGE_EL.textContent === "💾 Hors ligne · v13");
+  ok("badge: APP.version v13", A.APP.version === "v13");
 
   // ============================================================
   // 9. PERSISTANCE (ré-éval = rechargement)
@@ -354,7 +375,7 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   // 10. PWA — sw, manifest, version, workflow, icône
   // ============================================================
   var sw = slurp("sw.js");
-  ok("sw: cache formation-dih-v12", sw.indexOf('"formation-dih-v12"') !== -1);
+  ok("sw: cache formation-dih-v13", sw.indexOf('"formation-dih-v13"') !== -1);
   ok("sw: shell index.html", sw.indexOf('"./index.html"') !== -1);
   ok("sw: shell manifest + icon svg", sw.indexOf('"./manifest.webmanifest"') !== -1 && sw.indexOf('"./icon.svg"') !== -1);
   ok("sw: shell icônes PNG", sw.indexOf("icon-192.png") !== -1 && sw.indexOf("icon-512.png") !== -1);
@@ -375,7 +396,7 @@ function cnt(html, re) { return (html.match(re) || []).length; }
 
   var version = JSON.parse(slurp("version.json"));
   ok("version: app formation-dih", version.app === "formation-dih");
-  ok("version: v12", version.version === "v12");
+  ok("version: v13", version.version === "v13");
   ok("v8: footer sources retiré", index.indexOf("Contenu extrait") === -1 && index.indexOf("<footer>") === -1);
   ok("version: date", version.date === "2026-12-23");
 
@@ -384,6 +405,8 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("yml: permissions pages+id-token", yml.indexOf("pages: write") !== -1 && yml.indexOf("id-token: write") !== -1);
   ok("yml: node 20", yml.indexOf("node-version: 20") !== -1);
   ok("yml: génération icônes", yml.indexOf("node tools/gen-icons.js") !== -1);
+  ok("v13: CI exécute le harnais de tests", yml.indexOf("node test-harness.js") !== -1);
+  ok("v13: CI tests AVANT génération icônes et deploy", yml.indexOf("node test-harness.js") !== -1 && yml.indexOf("node test-harness.js") < yml.indexOf("node tools/gen-icons.js") && yml.indexOf("node test-harness.js") < yml.indexOf("actions/deploy-pages@v4"));
   ok("yml: deploy-pages@v4", yml.indexOf("actions/deploy-pages@v4") !== -1);
   ok("yml: upload artifact racine", yml.indexOf('path: "."') !== -1);
 
@@ -579,6 +602,91 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("v12 thème: light restauré au rechargement", A3.APP.theme === "light");
   A3.toggleTheme();
   ok("v12 thème: retour dark final", A3.APP.theme === "dark");
+
+  // ============================================================
+  // 15. V13 — CORRECTIFS (scroll, accordéons, a11y, thème système)
+  // ============================================================
+  function lastClickFn(attr, val) {
+    for (var i = listeners.clicks.length - 1; i >= 0; i--) {
+      if (listeners.clicks[i].attr === attr && listeners.clicks[i].val === val) return listeners.clicks[i].fn;
+    }
+    return null;
+  }
+
+  // -- scroll remis en haut uniquement au changement d'onglet / de pompe --
+  win.scrollCalls.length = 0;
+  A3.setTab("grue");
+  ok("v13 scroll: setTab → 1 appel scrollTo(0,0)", win.scrollCalls.length === 1 && win.scrollCalls[0][0] === 0 && win.scrollCalls[0][1] === 0);
+  A3.setTab("motopompes");
+  win.scrollCalls.length = 0;
+  A3.setPump("tohatsu");
+  ok("v13 scroll: setPump → 1 appel scrollTo(0,0)", win.scrollCalls.length === 1 && win.scrollCalls[0][0] === 0 && win.scrollCalls[0][1] === 0);
+  win.scrollCalls.length = 0;
+  A3.toggleCheck("mp-tohatsu", 0, 0);
+  ok("v13 scroll: cocher une étape ne remonte PAS en haut", win.scrollCalls.length === 0 && APP_EL.innerHTML.indexOf("1/5") !== -1);
+  A3.toggleCheck("mp-tohatsu", 0, 0);
+  ok("v13 scroll: décocher non plus ne scrolle pas", win.scrollCalls.length === 0 && APP_EL.innerHTML.indexOf("0/5") !== -1);
+  win.scrollCalls.length = 0;
+  A3.toggleAcc("motopompes", 0);
+  ok("v13 scroll: ouvrir un accordéon ne scrolle pas", win.scrollCalls.length === 0);
+
+  // -- accordéon « Tout ouvrir » : les photos comptent (grue 7, reflexe 5) --
+  A3.setTab("grue");
+  ok("v13 acc: grue 7 accordéons (5 phases + quiz + photos)", cnt(APP_EL.innerHTML, /class="accbody[ "]/g) === 7);
+  ok("v13 acc: grue bloc photos présent", APP_EL.innerHTML.indexOf("Photos de la fiche") !== -1 && cnt(APP_EL.innerHTML, /<figure class="ph">/g) === 8);
+  var fnGrueOpen = lastClickFn("data-allop", "grue|open");
+  ok("v13 acc: handler Tout ouvrir grue trouvé", typeof fnGrueOpen === "function");
+  if (fnGrueOpen) fnGrueOpen();
+  ok("v13 acc: grue Tout ouvrir → 7 ouverts (photos comprises)", cnt(APP_EL.innerHTML, /class="accbody open"/g) === 7);
+  ok("v13 a11y: 7 aria-expanded=true après Tout ouvrir", cnt(APP_EL.innerHTML, /aria-expanded="true"/g) === 7);
+  var fnGrueClose = lastClickFn("data-allop", "grue|close");
+  if (fnGrueClose) fnGrueClose();
+  ok("v13 acc: grue Tout replier → 0 ouvert", cnt(APP_EL.innerHTML, /class="accbody open"/g) === 0);
+  ok("v13 a11y: 7 aria-expanded=false après Tout replier", cnt(APP_EL.innerHTML, /aria-expanded="false"/g) === 7);
+  A3.setTab("reflexe");
+  ok("v13 acc: reflexe 5 accordéons (3 phases + obs + quiz, sans photos)", cnt(APP_EL.innerHTML, /class="accbody[ "]/g) === 5);
+  var fnRefOpen = lastClickFn("data-allop", "reflexe|open");
+  if (fnRefOpen) fnRefOpen();
+  ok("v13 acc: reflexe Tout ouvrir → 5 ouverts", cnt(APP_EL.innerHTML, /class="accbody open"/g) === 5);
+  var fnRefClose = lastClickFn("data-allop", "reflexe|close");
+  if (fnRefClose) fnRefClose();
+
+  // -- accessibilité : onglet courant, schémas focusables --
+  ok("v13 a11y: 1 seul aria-current=page", cnt(APP_EL.innerHTML, /aria-current="page"/g) === 1);
+  ok("v13 a11y: aria-current sur le bon onglet", APP_EL.innerHTML.indexOf('data-tab="reflexe" aria-current="page"') !== -1);
+  A3.setTab("grue");
+  ok("v13 a11y: aria-current suit le changement d'onglet", APP_EL.innerHTML.indexOf('data-tab="grue" aria-current="page"') !== -1 && cnt(APP_EL.innerHTML, /aria-current="page"/g) === 1);
+  ok("v13 a11y: schémas et photos focusables au clavier", cnt(APP_EL.innerHTML, /class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="/g) >= 1);
+
+  // -- thème : système au 1er lancement, choix manuel prioritaire --
+  delete lsStore["dih-theme-v1"];
+  delete win.matchMedia;
+  eval(appSrc);
+  var A4 = win.__DIH_APP;
+  ok("v13 thème: sans matchMedia ni choix manuel → dark par défaut", A4.APP.theme === "dark" && documentElement.getAttribute("data-theme") === "dark");
+  win.matchMedia = function (q) { return { matches: String(q).indexOf("light") !== -1 }; };
+  eval(appSrc);
+  var A5 = win.__DIH_APP;
+  ok("v13 thème: système clair sans choix manuel → light", A5.APP.theme === "light" && documentElement.getAttribute("data-theme") === "light");
+  ok("v13 thème: bouton 🌙 affiché en thème système light", APP_EL.innerHTML.indexOf("🌙") !== -1);
+  win.matchMedia = function () { return { matches: false }; };
+  eval(appSrc);
+  var A6 = win.__DIH_APP;
+  ok("v13 thème: système sombre sans choix manuel → dark", A6.APP.theme === "dark");
+  lsStore["dih-theme-v1"] = "dark";
+  win.matchMedia = function (q) { return { matches: String(q).indexOf("light") !== -1 }; };
+  eval(appSrc);
+  var A7 = win.__DIH_APP;
+  ok("v13 thème: choix manuel dark prioritaire sur système light", A7.APP.theme === "dark" && documentElement.getAttribute("data-theme") === "dark");
+  lsStore["dih-theme-v1"] = "light";
+  win.matchMedia = function () { return { matches: false }; };
+  eval(appSrc);
+  var A8 = win.__DIH_APP;
+  ok("v13 thème: choix manuel light prioritaire sur système dark", A8.APP.theme === "light");
+  ok("v13 thème: systemTheme exposée via le comportement, toggle toujours persisté", typeof A8.toggleTheme === "function");
+  A8.toggleTheme();
+  ok("v13 thème: toggle après thème système écrit le choix manuel", lsStore["dih-theme-v1"] === "dark" && A8.APP.theme === "dark");
+  delete win.matchMedia;
 
   // ============================================================
   // RAPPORT
