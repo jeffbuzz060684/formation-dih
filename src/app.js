@@ -1,15 +1,15 @@
-// DIH — Formation & Inter — application vanilla (PWA) — v15 locale
-// v15 : design coloré, accueil réorganisé, accès rapides et navigation visuelle.
-// v14 : retour d'intervention, inventaires v5, masses/clés et réserves via des
-// cartes et une navigation interne, sans ajouter d'onglet à la barre des 7.
-// Les données opérationnelles sont dans web-v15-ops-data.js (DIH_OPS), copie
-// byte-identique de la source v14 validée. Aucun contenu métier n'est réécrit.
+// DIH — Formation & Inter — application vanilla (PWA) — v16 locale
+// v16 : design coloré, accueil réorganisé, accès rapides et navigation visuelle.
+// v16 : corrections validées, inventaires, masses et sources neutres.
+// La navigation interne conserve les 7 onglets principaux.
+// Les données opérationnelles sont dans web-v16-ops-data.js (DIH_OPS), corrigées
+// selon les arbitrages de Jade. Le cœur métier web-v16-core.js reste inchangé.
 // v13 : correctifs (scroll remis à zéro au changement d'onglet/pompe, accordéon
 // « Tout ouvrir » qui compte les photos, metas iOS, thème système au 1er lancement,
 // accessibilité aria-expanded/aria-current/clavier sur les schémas, contraste .src).
 // v12 : renommage (formation + intervention), thème clair/sombre commutable,
 // onglet Intervention dédié (démarrage motopompes, carburants, signes STANAG).
-// Réutilise D, SVGS, SIGNES du cœur web-v15-core.js, contenu verrouillé.
+// Réutilise D, SVGS, SIGNES du cœur web-v16-core.js, contenu verrouillé.
 (function () {
   "use strict";
   var LS_CHECKS = "dih-checks-v1";
@@ -19,7 +19,7 @@
   // Nouvelles clés dédiées : aucune réutilisation des checklists/quiz/UI v13.
   var LS_RETURN = "dih-return-v1";
   var LS_OPS_UI = "dih-ops-ui-v1";
-  var FB_VERSION = "v15";
+  var FB_VERSION = "v16";
 
   function loadLS(key, fb) {
     try {
@@ -73,7 +73,8 @@
   if (typeof APP.ops.vehicle !== "string") APP.ops.vehicle = "vrcg";
   if (typeof APP.ops.inventoryQuery !== "string") APP.ops.inventoryQuery = "";
   if (typeof APP.ops.inventorySection !== "string") APP.ops.inventorySection = "all";
-  if (typeof APP.ops.massTab !== "string") APP.ops.massTab = "masses";
+  // La rubrique dédiée aux clés est retirée ; neutralise aussi les préférences v15.
+  APP.ops.massTab = "masses";
   if (typeof APP.ops.massQuery !== "string") APP.ops.massQuery = "";
   if (typeof APP.ops.massFamily !== "string") APP.ops.massFamily = "all";
   if (typeof APP.ops.massSort !== "string") APP.ops.massSort = "designation";
@@ -503,26 +504,13 @@
     return h;
   }
 
-  // Photos des notices (v11, réserves explicites en v15) — data URI, zoomables.
+  // Photos des notices — légendes intégrées, data URI zoomables.
   function renderNoticePhotos(list) {
-    var h = "", provisional = false;
-    for (var p = 0; p < list.length; p++) {
-      if (list[p].integration_decision === "retained_provisional") provisional = true;
-    }
-    // Le n° 10 n'est volontairement pas dans les listes : le rappel est porté
-    // par les métadonnées DIH_OPS.photo_selection, pas par une image exclue.
-    if (provisional) {
-      h += '<div class="note warn">⚠ Intégration provisoire acceptée par Jade. Les légendes marquées « à confirmer » ne sont pas validées.';
-      if (typeof DIH_OPS !== "undefined" && DIH_OPS && DIH_OPS.photo_selection && DIH_OPS.photo_selection.excluded === 10) h += ' Le raccord d’eau EFP n° 10 est exclu.';
-      h += '</div>';
-    }
+    var h = "";
     for (var i = 0; i < list.length; i++) {
       var item = list[i];
       var caption = (item.n ? 'N° ' + item.n + ' · ' : '') + item.c;
-      h += '<figure class="ph"><div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir la photo"><img src="' + item.s + '" alt="' + esc(caption) + '"></div><figcaption class="zhint" data-photo-n="' + esc(item.n || "") + '">' + esc(caption);
-      if (item.caption_status === "a_confirmer") h += '<span class="photo-status">⚠ Légende à confirmer</span>';
-      if (item.caption_status === "a_confirmer" && item.note) h += '<span class="photo-note">' + esc(item.note) + '</span>';
-      h += '</figcaption></figure>';
+      h += '<figure class="ph"><div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir la photo"><img src="' + item.s + '" alt="' + esc(caption) + '"></div><figcaption class="zhint" data-photo-n="' + esc(item.n || "") + '">' + esc(caption) + '</figcaption></figure>';
     }
     return h;
   }
@@ -622,10 +610,10 @@
 
   function heroArt() {
     return '<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 220 150" focusable="false">'
-      + '<defs><linearGradient id="v15HeroBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"></stop><stop offset="1" stop-color="#fb923c"></stop></linearGradient></defs>'
+      + '<defs><linearGradient id="v16HeroBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"></stop><stop offset="1" stop-color="#fb923c"></stop></linearGradient></defs>'
       + '<circle cx="110" cy="76" r="62" fill="#ffffff" opacity="0.08"></circle>'
       + '<path d="M28 34H192M110 14V34M55 34L38 52M165 34l17 18" fill="none" stroke="#a5f3fc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>'
-      + '<path d="M66 78c0-16 14-28 32-28h26c14 0 24 8 30 20l14 4c5 2 5 9-1 11l-19 5c-8 14-22 22-40 22H86c-12 0-20-8-20-20z" fill="url(#v15HeroBody)"></path>'
+      + '<path d="M66 78c0-16 14-28 32-28h26c14 0 24 8 30 20l14 4c5 2 5 9-1 11l-19 5c-8 14-22 22-40 22H86c-12 0-20-8-20-20z" fill="url(#v16HeroBody)"></path>'
       + '<path d="M103 53h25c10 0 18 6 23 15h-48z" fill="#0f172a" opacity="0.88"></path>'
       + '<path d="M74 111l-12 14M142 111l14 14M58 125h22M144 125h24M66 88H45l-18 12" fill="none" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>'
       + '<circle cx="25" cy="102" r="5" fill="#fbbf24"></circle>'
@@ -745,7 +733,7 @@
   }
 
   // ==================================================================
-  // V15 — RETOUR, INVENTAIRES V5, MASSES ET RÉSERVES
+  // V16 — RETOUR, INVENTAIRES V5, MASSES ET SOURCES
   // Routes internes accessibles par cartes : la tabbar reste à 7 entrées.
   // ==================================================================
   function opsData() { return (typeof DIH_OPS !== "undefined" && DIH_OPS) ? DIH_OPS : null; }
@@ -755,7 +743,7 @@
     if (s.normalize) s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     return s.replace(/[’']/g, " ").replace(/\s+/g, " ").trim();
   }
-  function opsFmt(value) { return value === null || value === undefined ? "À vérifier" : String(value).replace(".", ","); }
+  function opsFmt(value) { return value === null || value === undefined ? "—" : String(value).replace(".", ","); }
   function opsVehicle(id) {
     var data = opsData();
     if (!data) return null;
@@ -781,16 +769,16 @@
   }
   function renderOpsHomeCards(compact) {
     var data = opsData();
-    if (!data) return '<div class="note warn">⚠ Les données v15 ne sont pas chargées.</div>';
+    if (!data) return '<div class="note">Les données v16 ne sont pas chargées.</div>';
     var done = opsReturnDone(), total = data.return_checklist.stats.items;
     var h = '<section class="ops-home" aria-label="Opérations et inventaires">';
     h += '<div class="ops-section-title"><div><h2>Opérations & inventaires</h2><p>Retour terrain, v5 et masses, sans quitter l’app.</p></div><span class="ops-version">v5</span></div>';
     h += '<div class="ops-card-grid' + (compact ? ' compact' : '') + '">';
     h += opsCard("✅", "Retour d’intervention", done + "/" + total + " actions cochées", "ops-return", "red");
     h += opsCard("📋", "Inventaires v5", data.stats.inventory_items + " lignes · 3 engins", "ops-inventory", "blue");
-    h += opsCard("⚖️", "Masses & clés", data.stats.masses + " masses · " + data.stats.keys + " clés", "ops-masses", "amber");
+    h += opsCard("⚖️", "Masses", data.stats.masses + " masses unitaires", "ops-masses", "amber");
     h += '</div>';
-    h += '<button type="button" class="ops-quality-link" data-ops-go="ops-quality"><span>⚠</span><span><b>Points à vérifier</b><small>Valeurs absentes, divergences et légendes provisoires</small></span><span class="chev">›</span></button>';
+    h += '<button type="button" class="ops-sources-link" data-ops-go="ops-sources"><span>🔎</span><span><b>Sources & méthode</b><small>Références des données intégrées</small></span><span class="chev">›</span></button>';
     h += '</section>';
     return h;
   }
@@ -799,7 +787,7 @@
       ["ops-return", "✅", "Retour"],
       ["ops-inventory", "📋", "Inventaires"],
       ["ops-masses", "⚖️", "Masses"],
-      ["ops-quality", "⚠", "Réserves"]
+      ["ops-sources", "🔎", "Sources"]
     ];
     var h = '<div class="ops-backrow"><button type="button" class="ops-back" data-ops-go="accueil">← Accueil</button><span>Données locales · hors ligne</span></div>';
     h += '<nav class="ops-nav" aria-label="Navigation opérations">';
@@ -934,9 +922,9 @@
   }
   function renderOpsInventory() {
     var data = opsData(), vehicle = opsEnsureVehicle();
-    if (!data || !vehicle) return '<div class="note warn">⚠ Inventaires v5 indisponibles.</div>';
+    if (!data || !vehicle) return '<div class="note">Inventaires v5 indisponibles.</div>';
     var images = opsImages(), image = images[vehicle.id];
-    var h = opsSectionTitle("📋", "INVENTAIRES v5", data.stats.inventory_items + " lignes · O1 = « V 5 » · quantités sources conservées", "sky");
+    var h = opsSectionTitle("📋", "INVENTAIRES v5", data.stats.inventory_items + " lignes · 3 engins · quantités intégrées", "sky");
     h += '<div class="ops-vehicle-tabs" role="tablist" aria-label="Choisir un engin">';
     for (var v = 0; v < data.vehicles.length; v++) {
       var entry = data.vehicles[v];
@@ -957,8 +945,6 @@
       h += '</ul>';
     }
     h += '</details></div></section>';
-    if (vehicle.name_warning) h += '<div class="note warn">⚠ <b>VHR / TPHR :</b> ' + esc(vehicle.name_warning.text) + '</div>';
-    if (vehicle.stats.items_missing_quantity) h += '<button type="button" class="ops-quality-link" data-ops-go="ops-quality"><span>⚠</span><span><b>' + vehicle.stats.items_missing_quantity + ' quantité absente dans ce v5</b><small>La ligne reste affichée « À vérifier »</small></span><span class="chev">›</span></button>';
 
     h += '<div class="ops-filters"><label class="ops-search"><span>🔎</span><input type="search" data-ops-search="inventory" value="' + esc(APP.ops.inventoryQuery) + '" placeholder="Matériel, section, cellule…" aria-label="Rechercher dans l’inventaire"></label>';
     h += '<label class="ops-select"><span class="sr-only">Filtrer par section</span><select data-ops-select="inventorySection"><option value="all">Toutes les sections</option>';
@@ -975,13 +961,12 @@
     h += '</div><div class="ops-inventory-list">';
     for (var q = 0; q < filtered.length; q++) {
       var row = filtered[q], section = row.section, open = opsSectionOpen(vehicle, section);
-      var repeated = section.flags.indexOf("libelle_section_repete") !== -1;
-      h += '<section class="card ops-inventory-section"><button type="button" class="ops-section-head" data-ops-section="' + esc(section.id) + '" aria-expanded="' + (open ? "true" : "false") + '"><span class="ops-section-icon">' + (repeated ? "⚠" : "📍") + '</span><span><b>' + esc(section.label) + '</b><small>' + esc(section.cell + " · bloc " + section.column_group + " · " + row.items.length + " ligne(s)") + '</small>' + (repeated ? '<small class="warn-text">Libellé répété dans la source</small>' : '') + '</span><span class="chev">▾</span></button>';
+      h += '<section class="card ops-inventory-section"><button type="button" class="ops-section-head" data-ops-section="' + esc(section.id) + '" aria-expanded="' + (open ? "true" : "false") + '"><span class="ops-section-icon">📍</span><span><b>' + esc(section.label) + '</b><small>' + esc(section.cell + " · bloc " + section.column_group + " · " + row.items.length + " ligne(s)") + '</small></span><span class="chev">▾</span></button>';
       if (open) {
         h += '<ul class="ops-item-list">';
         for (var it = 0; it < row.items.length; it++) {
-          var item = row.items[it], missing = item.quantity === null;
-          h += '<li class="' + (missing ? "missing" : "") + '"><div><b>' + esc(item.designation) + '</b><small>Source ' + esc(item.cell) + ' · qté ' + esc(item.quantity_cell) + '</small></div>' + (missing ? '<span class="ops-missing">À vérifier</span>' : '<span class="ops-qty">× ' + esc(opsFmt(item.quantity)) + '</span>') + '</li>';
+          var item = row.items[it];
+          h += '<li><div><b>' + esc(item.designation) + '</b><small>Source ' + esc(item.cell) + ' · qté ' + esc(item.quantity_cell) + '</small>' + (item.note ? '<small class="ops-item-note">' + esc(item.note) + '</small>' : '') + '</div><span class="ops-qty">× ' + esc(opsFmt(item.quantity)) + '</span></li>';
         }
         h += '</ul>';
       }
@@ -993,8 +978,8 @@
     return h;
   }
 
-  function opsGoMasses(tab) {
-    APP.ops.massTab = tab === "keys" ? "keys" : "masses";
+  function opsGoMasses() {
+    APP.ops.massTab = "masses";
     saveOpsUI();
     setTab("ops-masses");
   }
@@ -1024,36 +1009,25 @@
   }
   function renderOpsMasses() {
     var data = opsData();
-    if (!data) return '<div class="note warn">⚠ Masses et clés indisponibles.</div>';
-    var keysActive = APP.ops.massTab === "keys";
-    var h = opsSectionTitle("⚖️", "MASSES & CLÉS", "Valeurs unitaires et quantités conservées séparément, avec leur source", "amber");
-    h += '<div class="ops-mass-tabs" role="tablist" aria-label="Choisir masses ou clés"><button type="button" role="tab" aria-selected="' + (!keysActive ? "true" : "false") + '" class="' + (!keysActive ? "active" : "") + '" data-mass-tab="masses">⚖️ Masses · ' + data.stats.masses + '</button><button type="button" role="tab" aria-selected="' + (keysActive ? "true" : "false") + '" class="' + (keysActive ? "active" : "") + '" data-mass-tab="keys">🔑 Clés · ' + data.stats.keys + '</button></div>';
-    if (!keysActive) {
-      h += '<div class="note key">🔑 CSV « ' + esc(data.meta.mass_source.modification) + ' » : masses unitaires en kg. Aucune multiplication par les quantités du v5 et aucun total opérationnel tant que les correspondances ne sont pas validées.</div>';
-      h += '<div class="ops-filters ops-filters-mass"><label class="ops-search"><span>🔎</span><input type="search" data-ops-search="mass" value="' + esc(APP.ops.massQuery) + '" placeholder="Matériel ou cellule…" aria-label="Rechercher une masse"></label><div class="ops-select-grid">';
-      h += '<label><span class="sr-only">Filtrer par famille</span><select data-ops-select="massFamily"><option value="all">Toutes familles</option>';
-      var families = opsMassFamilies(data);
-      for (var f = 0; f < families.length; f++) h += '<option value="' + esc(families[f]) + '"' + (APP.ops.massFamily === families[f] ? ' selected' : '') + '>' + esc(families[f]) + '</option>';
-      h += '</select></label><label><span class="sr-only">Trier les masses</span><select data-ops-select="massSort"><option value="designation"' + (APP.ops.massSort === "designation" ? ' selected' : '') + '>Désignation A–Z</option><option value="mass-asc"' + (APP.ops.massSort === "mass-asc" ? ' selected' : '') + '>Masse croissante</option><option value="mass-desc"' + (APP.ops.massSort === "mass-desc" ? ' selected' : '') + '>Masse décroissante</option></select></label></div></div>';
-      var masses = opsFilteredMasses(data);
-      h += '<div class="ops-result-row"><span>' + masses.length + ' masse' + (masses.length > 1 ? 's' : '') + '</span>';
-      if (APP.ops.massQuery || APP.ops.massFamily !== "all") h += '<button type="button" data-ops-reset-filters="mass">Effacer</button>';
-      h += '</div><section class="card ops-mass-list"><ul>';
-      for (var m = 0; m < masses.length; m++) {
-        var mass = masses[m];
-        h += '<li><span class="ops-list-ico">⚖️</span><div><b>' + esc(mass.designation) + '</b><small>' + esc(mass.family + " · CSV " + mass.source_cell + " · ligne " + mass.source_row) + '</small></div><strong>' + esc(opsFmt(mass.mass_kg)) + ' <small>kg</small></strong></li>';
-      }
-      h += '</ul>';
-      if (!masses.length) h += '<p class="ops-empty">Aucune masse ne correspond aux filtres.</p>';
-      h += '</section><button type="button" class="ops-quality-link" data-ops-go="ops-quality"><span>⚠</span><span><b>' + data.quality.excluded_complementary_source.conflicts.length + ' divergences avec le document complémentaire</b><small>Source non fusionnée, valeurs conservées séparément</small></span><span class="chev">›</span></button>';
-    } else {
-      h += '<div class="note warn">⚠ <b>' + data.stats.keys + ' occurrences de clés dans le v5, ' + data.stats.keys_with_mass + ' poids renseigné.</b><br>Le classeur donne leurs quantités, pas leurs masses. Le CSV ne contient aucune ligne de clé : « Non renseigné » est volontaire.</div><div class="ops-key-list">';
-      for (var k = 0; k < data.keys.length; k++) {
-        var key = data.keys[k], vehicle = opsVehicle(key.vehicle_id);
-        h += '<article class="card ops-key"><div class="ops-key-head"><span class="ops-list-ico">🔑</span><div><h2>' + esc(key.designation) + '</h2><p>' + esc((vehicle ? vehicle.name : key.sheet) + " · " + key.section) + '</p></div><span class="ops-qty">× ' + esc(opsFmt(key.quantity)) + '</span></div><div class="ops-key-foot"><div><small>Poids unitaire</small><b>Non renseigné</b><span>Clé ' + esc(key.cell) + ' · quantité ' + esc(key.quantity_cell) + '</span></div><button type="button" class="link-btn" data-ops-item="' + esc(key.vehicle_id + "|" + key.designation) + '">Voir dans l’inventaire ›</button></div></article>';
-      }
-      h += '</div>';
+    if (!data) return '<div class="note">Masses indisponibles.</div>';
+    var h = opsSectionTitle("⚖️", "MASSES", data.stats.masses + " valeurs unitaires en kg", "amber");
+    h += '<div class="note key">⚖️ Masses unitaires en kg · CSV « ' + esc(data.meta.mass_source.modification) + ' ».</div>';
+    h += '<div class="ops-filters ops-filters-mass"><label class="ops-search"><span>🔎</span><input type="search" data-ops-search="mass" value="' + esc(APP.ops.massQuery) + '" placeholder="Matériel ou cellule…" aria-label="Rechercher une masse"></label><div class="ops-select-grid">';
+    h += '<label><span class="sr-only">Filtrer par famille</span><select data-ops-select="massFamily"><option value="all">Toutes familles</option>';
+    var families = opsMassFamilies(data);
+    for (var f = 0; f < families.length; f++) h += '<option value="' + esc(families[f]) + '"' + (APP.ops.massFamily === families[f] ? ' selected' : '') + '>' + esc(families[f]) + '</option>';
+    h += '</select></label><label><span class="sr-only">Trier les masses</span><select data-ops-select="massSort"><option value="designation"' + (APP.ops.massSort === "designation" ? ' selected' : '') + '>Désignation A–Z</option><option value="mass-asc"' + (APP.ops.massSort === "mass-asc" ? ' selected' : '') + '>Masse croissante</option><option value="mass-desc"' + (APP.ops.massSort === "mass-desc" ? ' selected' : '') + '>Masse décroissante</option></select></label></div></div>';
+    var masses = opsFilteredMasses(data);
+    h += '<div class="ops-result-row"><span>' + masses.length + ' masse' + (masses.length > 1 ? 's' : '') + '</span>';
+    if (APP.ops.massQuery || APP.ops.massFamily !== "all") h += '<button type="button" data-ops-reset-filters="mass">Effacer</button>';
+    h += '</div><section class="card ops-mass-list"><ul>';
+    for (var m = 0; m < masses.length; m++) {
+      var mass = masses[m];
+      h += '<li><span class="ops-list-ico">⚖️</span><div><b>' + esc(mass.designation) + '</b><small>' + esc(mass.family + " · CSV " + mass.source_cell + " · ligne " + mass.source_row) + '</small></div><strong>' + esc(opsFmt(mass.mass_kg)) + ' <small>kg</small></strong></li>';
     }
+    h += '</ul>';
+    if (!masses.length) h += '<p class="ops-empty">Aucune masse ne correspond aux filtres.</p>';
+    h += '</section>';
     return h;
   }
   function opsResetMassFilters() {
@@ -1062,35 +1036,16 @@
     saveOpsUI();
     render();
   }
-  function renderOpsQuality() {
+  function renderOpsSources() {
     var data = opsData();
-    if (!data) return '<div class="note warn">⚠ Réserves indisponibles.</div>';
-    var quality = data.quality, complementary = quality.excluded_complementary_source;
-    var h = opsSectionTitle("⚠", "POINTS À VÉRIFIER", "Les réserves restent visibles ; aucune valeur ni aucun libellé n’est corrigé silencieusement", "orange");
-    for (var w = 0; w < quality.naming_warnings.length; w++) {
-      var warning = quality.naming_warnings[w];
-      h += '<section class="card ops-reserve"><h2>⚠ Correspondance VHR / TPHR</h2><p>' + esc(warning.text) + '</p><p class="src">Titre source ' + esc(warning.source_title_cell) + ' · photo ' + esc(warning.photo_cell) + '</p></section>';
-    }
-    h += '<section class="card ops-reserve"><h2>⚠ Quantités absentes</h2><p>' + quality.missing_quantities.length + ' lignes conservées avec « À vérifier ».</p>';
-    for (var q = 0; q < quality.missing_quantities.length; q++) {
-      var missing = quality.missing_quantities[q];
-      h += '<button type="button" class="ops-reserve-item" data-ops-item="' + esc(missing.vehicle_id + "|" + missing.designation) + '"><span><b>' + esc(missing.designation) + '</b><small>' + esc(missing.sheet + " · " + missing.section) + '</small><small>Désignation ' + esc(missing.cell) + ' · quantité ' + esc(missing.quantity_cell) + ' vide</small></span><span>›</span></button>';
-    }
-    h += '</section><section class="card ops-reserve"><h2>⚠ Libellés de sections répétés</h2>';
-    for (var a = 0; a < quality.ambiguous_sections.length; a++) {
-      var repeated = quality.ambiguous_sections[a];
-      h += '<p>Dans le VRCG, « <b>' + esc(repeated.designation) + '</b> » apparaît aux cellules <b>' + esc(repeated.occurrences.join(", ")) + '</b>. Cellule courante : ' + esc(repeated.cell) + '. Les intitulés sources sont conservés.</p>';
-    }
-    h += '</section><section class="card ops-reserve"><h2>🔑 Poids des clés non renseignés</h2><p>' + data.stats.keys + ' occurrences sont présentes dans le v5. Aucune source consultée ne donne leur poids ; aucune valeur n’a été extrapolée.</p><button type="button" class="link-btn" data-mass-tab="keys">Voir les clés ›</button></section>';
-    h += '<section class="card ops-reserve"><h2>⚠ Source complémentaire non fusionnée</h2><p><b>« ' + esc(complementary.file) + ' »</b> contient ' + complementary.rows + ' couples désignation/poids. Il n’est pas intégré : ' + esc(complementary.reason) + '</p>';
-    for (var c = 0; c < complementary.conflicts.length; c++) {
-      var conflict = complementary.conflicts[c];
-      h += '<div class="ops-conflict"><b>' + esc(conflict.csv_designation + " / " + conflict.doc_designation) + '</b><div><span>CSV · ligne ' + conflict.csv_row + '<strong>' + esc(opsFmt(conflict.csv_mass_kg)) + ' kg</strong></span><span>DOCX complémentaire<strong>' + esc(opsFmt(conflict.doc_mass_kg)) + ' kg</strong></span></div></div>';
-    }
-    h += '</section>';
-    var photo = data.photo_selection;
-    h += '<section class="card ops-reserve"><h2>📷 Photos des notices motopompes</h2><p>Décision du ' + esc(photo.decision_date) + ' : <b>' + photo.retained + ' visuels retenus provisoirement</b>, <b>n° ' + photo.excluded + ' exclu</b> (raccord d’eau). <b>' + photo.legends_to_confirm + ' légendes</b> restent à confirmer avant publication.</p></section>';
-    h += '<section class="card ops-reserve"><h2>🔎 Sources et règle de lecture</h2><p><b>Inventaire :</b> ' + esc(data.meta.inventory_source.file) + ' · onglets ' + esc(data.meta.inventory_source.sheets.join(", ")) + ' · O1 = ' + esc(data.meta.inventory_source.version) + '.</p><p><b>Masses :</b> ' + esc(data.meta.mass_source.file) + ' · ' + esc(data.meta.mass_source.modification) + ' · ' + data.meta.mass_source.record_count + ' valeurs en kg.</p><p><b>Retour :</b> ' + esc(data.meta.return_source.file) + ' · ' + data.meta.return_source.paragraphs + ' paragraphes.</p><p>' + esc(quality.section_rule) + '</p><p><b>Totaux opérationnels calculés : ' + data.stats.operational_totals_calculated + '.</b></p></section>';
+    if (!data) return '<div class="note">Sources indisponibles.</div>';
+    var names = [];
+    for (var i = 0; i < data.vehicles.length; i++) names.push(data.vehicles[i].name);
+    var h = opsSectionTitle("🔎", "SOURCES & MÉTHODE", "Références des données intégrées", "sky");
+    h += '<section class="card ops-source-card"><h2>Inventaire</h2><p>' + esc(data.meta.inventory_source.file) + '</p><p>Engins : ' + esc(names.join(", ")) + ' · O1 = ' + esc(data.meta.inventory_source.version) + '.</p></section>';
+    h += '<section class="card ops-source-card"><h2>Masses</h2><p>' + esc(data.meta.mass_source.file) + '</p><p>' + esc(data.meta.mass_source.modification) + ' · ' + data.meta.mass_source.record_count + ' valeurs unitaires en kg.</p></section>';
+    h += '<section class="card ops-source-card"><h2>Retour d’intervention</h2><p>' + esc(data.meta.return_source.file) + '</p><p>' + data.meta.return_source.paragraphs + ' paragraphes sources.</p></section>';
+    h += '<section class="card ops-source-card"><h2>Règle de lecture</h2><p>' + esc(data.quality.section_rule) + '</p></section>';
     return h;
   }
   function renderOps() {
@@ -1098,8 +1053,8 @@
     if (APP.tab === "ops-return") body = renderOpsReturn();
     else if (APP.tab === "ops-inventory") body = renderOpsInventory();
     else if (APP.tab === "ops-masses") body = renderOpsMasses();
-    else if (APP.tab === "ops-quality") body = renderOpsQuality();
-    else body = '<div class="note warn">⚠ Vue opérations inconnue.</div>';
+    else if (APP.tab === "ops-sources") body = renderOpsSources();
+    else body = '<div class="note">Vue opérations inconnue.</div>';
     return renderOpsNav(APP.tab) + body;
   }
   function opsZoom(vehicleId) {
@@ -1334,15 +1289,6 @@
     bind(root, "[data-ops-zoom]", function (el) {
       return function () { opsZoom(el.getAttribute("data-ops-zoom")); };
     });
-    bind(root, "[data-ops-item]", function (el) {
-      return function () {
-        var value = el.getAttribute("data-ops-item"), pos = value.indexOf("|");
-        opsGoInventory(value.slice(0, pos), value.slice(pos + 1));
-      };
-    });
-    bind(root, "[data-mass-tab]", function (el) {
-      return function () { opsGoMasses(el.getAttribute("data-mass-tab")); };
-    });
     bind(root, "[data-ops-reset-filters]", function (el) {
       return function () {
         if (el.getAttribute("data-ops-reset-filters") === "mass") opsResetMassFilters();
@@ -1369,7 +1315,8 @@
   function opsNavigate(route) {
     if (route === "accueil" || route === "intervention") { setTab(route); return; }
     if (route === "ops-inventory") { opsGoInventory(APP.ops.vehicle, APP.ops.inventoryQuery); return; }
-    if (route === "ops-masses" || route === "ops-return" || route === "ops-quality") { setTab(route); return; }
+    if (route === "ops-masses") { opsGoMasses(); return; }
+    if (route === "ops-return" || route === "ops-sources") { setTab(route); return; }
   }
   function restoreOpsSearchFocus(kind) {
     if (typeof document === "undefined" || !document.querySelector) return;
@@ -1432,7 +1379,7 @@
       var valid = false;
       var tabs = tabsDef();
       for (var i = 0; i < tabs.length; i++) if (tabs[i].id === APP.ui.last) valid = true;
-      var opsRoutes = ["ops-return", "ops-inventory", "ops-masses", "ops-quality"];
+      var opsRoutes = ["ops-return", "ops-inventory", "ops-masses", "ops-sources"];
       for (var r = 0; r < opsRoutes.length; r++) if (opsRoutes[r] === APP.ui.last) valid = true;
       if (valid) APP.tab = APP.ui.last;
     }

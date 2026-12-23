@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DIH — Formation &amp; Inter — BMPM</title>
-<meta name="description" content="DIH Formation & Inter v15 — BMPM/SOS HELI : formation, aide-mémoire intervention, retour d'intervention, inventaires v5 VRCG/VHR/CM, masses et clés. Données locales hors ligne, réserves de source affichées, thème clair/sombre.">
+<meta name="description" content="DIH Formation & Inter v16 — BMPM/SOS HELI : formation, intervention, retour d'intervention, inventaires v5 VRCG/TPHR/CM et masses. Données locales hors ligne, thème clair/sombre.">
 <meta name="theme-color" content="#070d1f">
 <script>
 try {
@@ -259,7 +259,7 @@ tr.odd td { background: rgba(15,23,42,0.5); }
 .dot-danger { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.45); }
 .link-btn { display: inline-block; padding: 0.35rem 0.85rem; border-radius: 999px; border: 1px solid rgba(251,191,36,0.5); background: rgba(251,191,36,0.12); color: var(--amber); font-family: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
 
-/* ===== v15 : opérations, inventaires v5 et masses — mobile d'abord ===== */
+/* ===== v16 : opérations, inventaires v5 et masses — mobile d'abord ===== */
 .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 .ops-home { margin: 0 0 1rem; }
 .ops-section-title { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0.25rem 0 0.6rem; }
@@ -276,10 +276,10 @@ tr.odd td { background: rgba(15,23,42,0.5); }
 .ops-card-txt b, .ops-card-txt small { display: block; }
 .ops-card-txt b { font-size: 1rem; }
 .ops-card-txt small { margin-top: 0.12rem; color: var(--muted); font-size: 0.8rem; }
-.ops-quality-link { width: 100%; min-height: 3.4rem; margin-top: 0.55rem; padding: 0.65rem 0.75rem; display: flex; align-items: center; gap: 0.65rem; text-align: left; color: var(--txt); font-family: inherit; cursor: pointer; border-radius: 0.85rem; border: 1px solid rgba(249,115,22,0.45); background: rgba(249,115,22,0.09); }
-.ops-quality-link > span:nth-child(2) { flex: 1; min-width: 0; }
-.ops-quality-link b, .ops-quality-link small { display: block; }
-.ops-quality-link small { color: var(--muted); font-size: 0.76rem; }
+.ops-sources-link { width: 100%; min-height: 3.4rem; margin-top: 0.55rem; padding: 0.65rem 0.75rem; display: flex; align-items: center; gap: 0.65rem; text-align: left; color: var(--txt); font-family: inherit; cursor: pointer; border-radius: 0.85rem; border: 1px solid rgba(249,115,22,0.45); background: rgba(249,115,22,0.09); }
+.ops-sources-link > span:nth-child(2) { flex: 1; min-width: 0; }
+.ops-sources-link b, .ops-sources-link small { display: block; }
+.ops-sources-link small { color: var(--muted); font-size: 0.76rem; }
 .ops-backrow { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.55rem; color: var(--muted); font-size: 0.72rem; }
 .ops-back { min-height: 2.75rem; padding: 0.4rem 0.75rem; border-radius: 0.7rem; border: 1px solid var(--line); background: var(--card); color: var(--txt); font-family: inherit; font-weight: 700; cursor: pointer; }
 .ops-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.35rem; margin-bottom: 0.85rem; padding: 0.35rem; border: 1px solid var(--line-soft); border-radius: 0.9rem; background: rgba(15,23,42,0.35); }
@@ -464,13 +464,13 @@ html[data-theme="light"] .mpitem { background: #f1f5f9; }
 html[data-theme="light"] .mpitem .v { color: #0f172a; }
 html[data-theme="light"] .link-btn { border-color: rgba(180,83,9,0.55); background: rgba(180,83,9,0.08); color: #b45309; }
 html[data-theme="light"] .src { color: #64748b; }
-/* v15 : mêmes parcours et mêmes réserves dans le thème clair. */
+/* v16 : mêmes parcours dans le thème clair. */
 html[data-theme="light"] .ops-card { background: #ffffff; box-shadow: 0 1px 6px rgba(15,23,42,0.08); }
 html[data-theme="light"] .ops-card.red { background: #fff1f2; border-color: #fb7185; }
 html[data-theme="light"] .ops-card.blue { background: #f0f9ff; border-color: #38bdf8; }
 html[data-theme="light"] .ops-card.amber { background: #fffbeb; border-color: #d97706; }
 html[data-theme="light"] .ops-card-ico { background: rgba(255,255,255,0.72); }
-html[data-theme="light"] .ops-quality-link { background: #fff7ed; border-color: #fb923c; }
+html[data-theme="light"] .ops-sources-link { background: #fff7ed; border-color: #fb923c; }
 html[data-theme="light"] .ops-back { background: #ffffff; }
 html[data-theme="light"] .ops-nav { background: #e2e8f0; border-color: #cbd5e1; }
 html[data-theme="light"] .ops-nav-btn.active { background: #e0f2fe; border-color: #0369a1; }
@@ -491,7 +491,7 @@ html[data-theme="light"] .ops-reserve-item { background: #ffffff; border-color: 
 html[data-theme="light"] .ops-conflict { background: #f1f5f9; }
 html[data-theme="light"] .warn-text, html[data-theme="light"] .photo-status, html[data-theme="light"] .ops-key-foot b { color: #c2410c; }
 
-/* ===== v15 : design coloré, hiérarchie simple et mobile d'abord ===== */
+/* ===== v16 : design coloré, hiérarchie simple et mobile d'abord ===== */
 :root {
   --radius: 1.2rem;
   --blue: #38bdf8;
@@ -645,7 +645,7 @@ button:active { transform: scale(0.98); }
 .ops-card-txt b { color: var(--txt); font-size: 1rem; }
 .ops-card-txt small { color: #b6c2d4; }
 .ops-card > .chev { position: relative; z-index: 1; }
-.ops-quality-link { border: 1px solid rgba(251,146,60,0.48); background: linear-gradient(90deg, rgba(251,146,60,0.18), rgba(15,23,42,0.78)); box-shadow: 0 8px 20px rgba(0,0,0,0.16); }
+.ops-sources-link { border: 1px solid rgba(251,146,60,0.48); background: linear-gradient(90deg, rgba(251,146,60,0.18), rgba(15,23,42,0.78)); box-shadow: 0 8px 20px rgba(0,0,0,0.16); }
 .ops-nav { padding: 0.4rem; border-color: rgba(148,163,184,0.24); background: rgba(15,23,42,0.74); box-shadow: inset 0 1px 0 rgba(255,255,255,0.03); }
 .ops-nav-btn { border-radius: 0.75rem; }
 .ops-nav-btn.active { color: #67e8f9; border-color: rgba(34,211,238,0.5); background: linear-gradient(180deg, rgba(34,211,238,0.2), rgba(34,211,238,0.07)); box-shadow: 0 5px 14px rgba(34,211,238,0.1); }
@@ -713,7 +713,7 @@ html[data-theme="light"] .ops-card.blue { border-color: #7dd3fc; background: lin
 html[data-theme="light"] .ops-card.amber { border-color: #fdba74; background: linear-gradient(145deg, #fff7ed, #ffffff); color: #c2410c; }
 html[data-theme="light"] .ops-card-txt small { color: #475569; }
 html[data-theme="light"] .ops-card-ico { border-color: rgba(15,23,42,0.08); background: rgba(255,255,255,0.75); }
-html[data-theme="light"] .ops-quality-link { border-color: #fb923c; background: #fff7ed; }
+html[data-theme="light"] .ops-sources-link { border-color: #fb923c; background: #fff7ed; }
 html[data-theme="light"] .tabbar { border-top-color: #cbd5e1; background: rgba(255,255,255,0.96); box-shadow: 0 -10px 26px rgba(15,23,42,0.1); }
 html[data-theme="light"] .tab { color: #475569; }
 html[data-theme="light"] .tab.active { color: #0e7490; border-color: #22d3ee; background: linear-gradient(180deg, #ecfeff, #f0f9ff); }
@@ -770,6 +770,13 @@ html[data-theme="light"] .src { color: #64748b; }
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
   .tab.active .tab-ico { transform: none; }
 }
+
+/* v16 : sources neutres et note de localisation, sans annotation d'alerte. */
+.ops-sources-link { border-color: rgba(56,189,248,0.45) !important; background: rgba(56,189,248,0.09) !important; }
+html[data-theme="light"] .ops-sources-link { background: #f0f9ff !important; border-color: #38bdf8 !important; }
+.ops-item-note { display: block; margin-top: 0.2rem; color: var(--muted); font-size: 0.75rem; }
+.ops-source-card h2 { margin: 0 0 0.45rem; font-size: 1.02rem; }
+.ops-source-card p { margin: 0.3rem 0; font-size: 0.86rem; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>

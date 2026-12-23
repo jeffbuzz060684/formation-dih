@@ -1,7 +1,7 @@
 {
   "name": "DIH — Formation & Inter — BMPM",
   "short_name": "DIH F&I",
-  "description": "DIH Formation & Inter v15 : formation, intervention, retour d'intervention, inventaires v5 VRCG/VHR/CM, masses et clés — BMPM / SOS HELI, hors ligne",
+  "description": "DIH Formation & Inter v16 : formation, intervention, retour d'intervention, inventaires v5 VRCG/TPHR/CM et masses — BMPM / SOS HELI, hors ligne",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

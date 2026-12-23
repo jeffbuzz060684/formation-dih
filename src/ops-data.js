@@ -1,11 +1,10 @@
-// DIH v14 — données opérationnelles extraites des sources fournies par Jade.
-// Généré par build_ops_data.py ; ne pas éditer les valeurs à la main.
-// Le cœur web-v14-core.js reste byte pour byte identique à v13.
+// DIH v16 — données opérationnelles corrigées et validées par Jade.
+// Généré par build_v16.py ; les sources v15 sont conservées comme historique.
 var DIH_OPS = {
   "meta": {
     "app": "DIH — Formation & Inter",
-    "data_version": "v14-preview-1",
-    "generated_at": "2026-12-23T19:14:10+01:00",
+    "data_version": "v16-2026-12-23",
+    "generated_at": "2026-12-23T21:05:00+01:00",
     "inventory_source": {
       "file": "V5-MODIF-Engins-HELI-EAM-OPS.xlsx",
       "sha256": "11fddeac50475621dfed60874986a4720eb1352b0bb6d4b59ef4f57ca65bf8fc",
@@ -36,6 +35,25 @@ var DIH_OPS = {
       "sha256": "55d35a3b78d9b93b8ca6261848e3352fbd37ddf6ea9c3d8e21a454f6dddd548c",
       "bytes": 19460,
       "paragraphs": 27
+    },
+    "validation": {
+      "date": "2026-12-23",
+      "validated_by": "Jade",
+      "quantities": {
+        "vrcg-f24": 1,
+        "cm-k36": 2
+      },
+      "masses_kg": {
+        "CROCHET": 9,
+        "MANILLE": 3,
+        "SLING": 12
+      },
+      "vehicle_display": {
+        "vhr": "TPHR DIH"
+      },
+      "section_label": "COFFRE ARRIERE",
+      "keys_section": "retirée à la demande de Jade",
+      "photo_legends": "intégrées à la demande de Jade"
     }
   },
   "vehicles": [
@@ -266,30 +284,27 @@ var DIH_OPS = {
           "id": "vrcg-f23",
           "vehicle_id": "vrcg",
           "sheet": "VRCG DIH",
-          "label": "COFFRE ARRIERE GAUCHE",
+          "label": "COFFRE ARRIERE",
           "cell": "F23",
           "quantity_cell": "J23",
           "column_group": "F:J",
           "row": 23,
-          "flags": [
-            "libelle_section_repete"
-          ],
+          "flags": [],
           "items": [
             {
               "id": "vrcg-f24",
               "vehicle_id": "vrcg",
               "sheet": "VRCG DIH",
               "designation": "Pochette chef de groupe DIH",
-              "quantity": null,
+              "quantity": 1,
               "cell": "F24",
               "quantity_cell": "J24",
               "row": 24,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
-              "flags": [
-                "quantite_absente"
-              ]
+              "section": "COFFRE ARRIERE",
+              "flags": [],
+              "note": "À récupérer dans le bureau adjudant."
             },
             {
               "id": "vrcg-f25",
@@ -302,7 +317,7 @@ var DIH_OPS = {
               "row": 25,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -316,7 +331,7 @@ var DIH_OPS = {
               "row": 26,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -330,7 +345,7 @@ var DIH_OPS = {
               "row": 27,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -344,7 +359,7 @@ var DIH_OPS = {
               "row": 28,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -358,7 +373,7 @@ var DIH_OPS = {
               "row": 29,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -372,7 +387,7 @@ var DIH_OPS = {
               "row": 30,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -386,7 +401,7 @@ var DIH_OPS = {
               "row": 31,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -400,7 +415,7 @@ var DIH_OPS = {
               "row": 32,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -414,7 +429,7 @@ var DIH_OPS = {
               "row": 33,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -428,7 +443,7 @@ var DIH_OPS = {
               "row": 34,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -442,7 +457,7 @@ var DIH_OPS = {
               "row": 35,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -456,7 +471,7 @@ var DIH_OPS = {
               "row": 36,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -470,7 +485,7 @@ var DIH_OPS = {
               "row": 37,
               "column_group": "F:J",
               "section_id": "vrcg-f23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             }
           ]
@@ -479,14 +494,12 @@ var DIH_OPS = {
           "id": "vrcg-k23",
           "vehicle_id": "vrcg",
           "sheet": "VRCG DIH",
-          "label": "COFFRE ARRIERE GAUCHE",
+          "label": "COFFRE ARRIERE",
           "cell": "K23",
           "quantity_cell": "O23",
           "column_group": "K:O",
           "row": 23,
-          "flags": [
-            "libelle_section_repete"
-          ],
+          "flags": [],
           "items": [
             {
               "id": "vrcg-k24",
@@ -499,7 +512,7 @@ var DIH_OPS = {
               "row": 24,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -513,7 +526,7 @@ var DIH_OPS = {
               "row": 25,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -527,7 +540,7 @@ var DIH_OPS = {
               "row": 26,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -541,7 +554,7 @@ var DIH_OPS = {
               "row": 27,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -555,7 +568,7 @@ var DIH_OPS = {
               "row": 28,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -569,7 +582,7 @@ var DIH_OPS = {
               "row": 29,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -583,7 +596,7 @@ var DIH_OPS = {
               "row": 30,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -597,7 +610,7 @@ var DIH_OPS = {
               "row": 31,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -611,7 +624,7 @@ var DIH_OPS = {
               "row": 32,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -625,7 +638,7 @@ var DIH_OPS = {
               "row": 33,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -639,7 +652,7 @@ var DIH_OPS = {
               "row": 34,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -653,7 +666,7 @@ var DIH_OPS = {
               "row": 35,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -667,7 +680,7 @@ var DIH_OPS = {
               "row": 36,
               "column_group": "K:O",
               "section_id": "vrcg-k23",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             }
           ]
@@ -954,14 +967,12 @@ var DIH_OPS = {
           "id": "vrcg-f38",
           "vehicle_id": "vrcg",
           "sheet": "VRCG DIH",
-          "label": "COFFRE ARRIERE GAUCHE",
+          "label": "COFFRE ARRIERE",
           "cell": "F38",
           "quantity_cell": "J38",
           "column_group": "F:J",
           "row": 38,
-          "flags": [
-            "libelle_section_repete"
-          ],
+          "flags": [],
           "items": [
             {
               "id": "vrcg-f39",
@@ -974,7 +985,7 @@ var DIH_OPS = {
               "row": 39,
               "column_group": "F:J",
               "section_id": "vrcg-f38",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -988,7 +999,7 @@ var DIH_OPS = {
               "row": 40,
               "column_group": "F:J",
               "section_id": "vrcg-f38",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -1002,7 +1013,7 @@ var DIH_OPS = {
               "row": 41,
               "column_group": "F:J",
               "section_id": "vrcg-f38",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -1016,7 +1027,7 @@ var DIH_OPS = {
               "row": 42,
               "column_group": "F:J",
               "section_id": "vrcg-f38",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             },
             {
@@ -1030,7 +1041,7 @@ var DIH_OPS = {
               "row": 43,
               "column_group": "F:J",
               "section_id": "vrcg-f38",
-              "section": "COFFRE ARRIERE GAUCHE",
+              "section": "COFFRE ARRIERE",
               "flags": []
             }
           ]
@@ -1109,15 +1120,15 @@ var DIH_OPS = {
       ],
       "stats": {
         "items": 65,
-        "items_with_quantity": 64,
-        "items_missing_quantity": 1,
+        "items_with_quantity": 65,
+        "items_missing_quantity": 0,
         "sections": 7
       }
     },
     {
       "id": "vhr",
       "sheet": "VHR DIH",
-      "name": "VHR DIH",
+      "name": "TPHR DIH",
       "source_title": "VHR DIH",
       "version": "V 5",
       "image": "image2.png",
@@ -1164,12 +1175,7 @@ var DIH_OPS = {
         "cell": "I27"
       },
       "features": [],
-      "name_warning": {
-        "code": "VHR_TPHR_A_CONFIRMER",
-        "text": "L’onglet source s’intitule « VHR DIH ». La photo intégrée à cet onglet porte la mention « TPHR-1-12 » ; la correspondance VHR/TPHR reste à confirmer.",
-        "photo_cell": "image2.png",
-        "source_title_cell": "C1"
-      },
+      "name_warning": null,
       "inventory_range": {
         "start_row": 33,
         "end_row": 38
@@ -2467,16 +2473,14 @@ var DIH_OPS = {
               "vehicle_id": "cm",
               "sheet": "CM DIH",
               "designation": "Cales de bois",
-              "quantity": null,
+              "quantity": 2,
               "cell": "K36",
               "quantity_cell": "O36",
               "row": 36,
               "column_group": "K:O",
               "section_id": "cm-k26",
               "section": "Dans la cuve polyvalente",
-              "flags": [
-                "quantite_absente"
-              ]
+              "flags": []
             }
           ]
         },
@@ -3309,8 +3313,8 @@ var DIH_OPS = {
       ],
       "stats": {
         "items": 120,
-        "items_with_quantity": 119,
-        "items_missing_quantity": 1,
+        "items_with_quantity": 120,
+        "items_missing_quantity": 0,
         "sections": 12
       }
     }
@@ -3944,86 +3948,7 @@ var DIH_OPS = {
       "source_id": "csv-masses-2024-07-25"
     }
   ],
-  "keys": [
-    {
-      "id": "key-vrcg-a26",
-      "vehicle_id": "vrcg",
-      "sheet": "VRCG DIH",
-      "designation": "Clé DFCI",
-      "quantity": 1,
-      "cell": "A26",
-      "quantity_cell": "E26",
-      "section": "CABINE",
-      "mass_kg": null,
-      "mass_status": "non renseigne",
-      "mass_reason": "Le v5 donne la quantité mais aucun poids ; le CSV « MASSE MATERIEL FXF CM DIH » ne contient aucune ligne de clé."
-    },
-    {
-      "id": "key-vrcg-k45",
-      "vehicle_id": "vrcg",
-      "sheet": "VRCG DIH",
-      "designation": "Clé à bougie",
-      "quantity": 2,
-      "cell": "K45",
-      "quantity_cell": "O45",
-      "section": "COFFRE ARRIERE DROIT",
-      "mass_kg": null,
-      "mass_status": "non renseigne",
-      "mass_reason": "Le v5 donne la quantité mais aucun poids ; le CSV « MASSE MATERIEL FXF CM DIH » ne contient aucune ligne de clé."
-    },
-    {
-      "id": "key-vhr-a36",
-      "vehicle_id": "vhr",
-      "sheet": "VHR DIH",
-      "designation": "Clé DFCI",
-      "quantity": 1,
-      "cell": "A36",
-      "quantity_cell": "E36",
-      "section": "CABINE",
-      "mass_kg": null,
-      "mass_status": "non renseigne",
-      "mass_reason": "Le v5 donne la quantité mais aucun poids ; le CSV « MASSE MATERIEL FXF CM DIH » ne contient aucune ligne de clé."
-    },
-    {
-      "id": "key-cm-a28",
-      "vehicle_id": "cm",
-      "sheet": "CM DIH",
-      "designation": "Clé DFCI",
-      "quantity": 1,
-      "cell": "A28",
-      "quantity_cell": "E28",
-      "section": "CABINE",
-      "mass_kg": null,
-      "mass_status": "non renseigne",
-      "mass_reason": "Le v5 donne la quantité mais aucun poids ; le CSV « MASSE MATERIEL FXF CM DIH » ne contient aucune ligne de clé."
-    },
-    {
-      "id": "key-cm-a55",
-      "vehicle_id": "cm",
-      "sheet": "CM DIH",
-      "designation": "Clé fédérale poteau incendie",
-      "quantity": 1,
-      "cell": "A55",
-      "quantity_cell": "E55",
-      "section": "COFFRE BAS",
-      "mass_kg": null,
-      "mass_status": "non renseigne",
-      "mass_reason": "Le v5 donne la quantité mais aucun poids ; le CSV « MASSE MATERIEL FXF CM DIH » ne contient aucune ligne de clé."
-    },
-    {
-      "id": "key-cm-a56",
-      "vehicle_id": "cm",
-      "sheet": "CM DIH",
-      "designation": "Clé de barrage",
-      "quantity": 1,
-      "cell": "A56",
-      "quantity_cell": "E56",
-      "section": "COFFRE BAS",
-      "mass_kg": null,
-      "mass_status": "non renseigne",
-      "mass_reason": "Le v5 donne la quantité mais aucun poids ; le CSV « MASSE MATERIEL FXF CM DIH » ne contient aucune ligne de clé."
-    }
-  ],
+  "keys": [],
   "return_checklist": {
     "title": "RETOUR D'INTERVENTION",
     "headline": "Le prochain départ dépend de VOUS !!!",
@@ -4164,129 +4089,20 @@ var DIH_OPS = {
     }
   },
   "quality": {
-    "missing_quantities": [
-      {
-        "vehicle_id": "vrcg",
-        "sheet": "VRCG DIH",
-        "cell": "F24",
-        "quantity_cell": "J24",
-        "designation": "Pochette chef de groupe DIH",
-        "quantity_raw": null,
-        "section": "COFFRE ARRIERE GAUCHE",
-        "text": "Quantité absente ou non numérique dans la source."
-      },
-      {
-        "vehicle_id": "cm",
-        "sheet": "CM DIH",
-        "cell": "K36",
-        "quantity_cell": "O36",
-        "designation": "Cales de bois",
-        "quantity_raw": null,
-        "section": "Dans la cuve polyvalente",
-        "text": "Quantité absente ou non numérique dans la source."
-      }
-    ],
-    "ambiguous_sections": [
-      {
-        "vehicle_id": "vrcg",
-        "sheet": "VRCG DIH",
-        "cell": "F23",
-        "designation": "COFFRE ARRIERE GAUCHE",
-        "occurrences": [
-          "F23",
-          "K23",
-          "F38"
-        ],
-        "same_group_occurrences": [
-          "F23",
-          "F38"
-        ],
-        "text": "Libellé de section répété dans le classeur ; il est conservé tel quel."
-      },
-      {
-        "vehicle_id": "vrcg",
-        "sheet": "VRCG DIH",
-        "cell": "K23",
-        "designation": "COFFRE ARRIERE GAUCHE",
-        "occurrences": [
-          "F23",
-          "K23",
-          "F38"
-        ],
-        "same_group_occurrences": [
-          "K23"
-        ],
-        "text": "Libellé de section répété dans le classeur ; il est conservé tel quel."
-      },
-      {
-        "vehicle_id": "vrcg",
-        "sheet": "VRCG DIH",
-        "cell": "F38",
-        "designation": "COFFRE ARRIERE GAUCHE",
-        "occurrences": [
-          "F23",
-          "K23",
-          "F38"
-        ],
-        "same_group_occurrences": [
-          "F23",
-          "F38"
-        ],
-        "text": "Libellé de section répété dans le classeur ; il est conservé tel quel."
-      }
-    ],
+    "missing_quantities": [],
+    "ambiguous_sections": [],
     "orphan_quantities": [],
-    "naming_warnings": [
-      {
-        "code": "VHR_TPHR_A_CONFIRMER",
-        "text": "L’onglet source s’intitule « VHR DIH ». La photo intégrée à cet onglet porte la mention « TPHR-1-12 » ; la correspondance VHR/TPHR reste à confirmer.",
-        "photo_cell": "image2.png",
-        "source_title_cell": "C1"
-      }
-    ],
-    "section_rule": "Une cellule de quantité contenant « NBRE » est traitée comme un titre de section. Les intitulés sont conservés ; un contenant nommé dans un titre n’est pas compté une seconde fois comme article.",
-    "excluded_complementary_source": {
-      "file": "google_drive_mcp-16584dd3-poids_matériels.docx",
-      "sha256": "b488748f4a671aedbe9fbf695c0ddbb91bd8fa03038867b47ff3917058298766",
-      "rows": 33,
-      "integrated": false,
-      "reason": "périmètres différents, divergences de valeurs sans arbitrage validé et équipements hors du périmètre demandé.",
-      "conflicts": [
-        {
-          "csv_designation": "CROCHET",
-          "csv_mass_kg": 9,
-          "csv_row": 87,
-          "doc_designation": "CROCHET",
-          "doc_mass_kg": 8.5,
-          "doc_mass_raw": "8.5KG"
-        },
-        {
-          "csv_designation": "MANILLE",
-          "csv_mass_kg": 3,
-          "csv_row": 91,
-          "doc_designation": "MANILLES",
-          "doc_mass_kg": 2.5,
-          "doc_mass_raw": "2.5KG"
-        },
-        {
-          "csv_designation": "SLING",
-          "csv_mass_kg": 12,
-          "csv_row": 47,
-          "doc_designation": "FILET sling",
-          "doc_mass_kg": 15.0,
-          "doc_mass_raw": "15KG"
-        }
-      ]
-    }
+    "naming_warnings": [],
+    "section_rule": "Une cellule de quantité contenant « NBRE » est traitée comme un titre de section. Les intitulés sont conservés ; un contenant nommé dans un titre n’est pas compté une seconde fois comme article."
   },
   "stats": {
     "vehicles": 3,
     "sections": 22,
     "inventory_items": 197,
-    "inventory_items_with_quantity": 195,
-    "inventory_items_missing_quantity": 2,
+    "inventory_items_with_quantity": 197,
+    "inventory_items_missing_quantity": 0,
     "masses": 57,
-    "keys": 6,
+    "keys": 0,
     "keys_with_mass": 0,
     "return_items": 14,
     "operational_totals_calculated": 0
@@ -4296,8 +4112,8 @@ var DIH_OPS = {
     "decision_date_iso": "2026-12-23",
     "retained": 14,
     "excluded": 10,
-    "legends_to_confirm": 8,
-    "rule": "Intégration provisoire acceptée ; les légendes ambiguës restent à confirmer et le raccord d’eau n° 10 est exclu explicitement."
+    "legends_to_confirm": 0,
+    "rule": "Légendes intégrées à l’application."
   }
 };
 var DIH_OPS_IMAGES = {};
@@ -4337,7 +4153,7 @@ DIH_OPS_IMAGES["cm"] = {
   sha256: "3175de8719d948ce4aca6bae824c8c2466a048faf088d92d927342930ee87201"
 };
 D.NOTICE_PHOTOS = D.NOTICE_PHOTOS || {};
-// Ajout en fin de renderPump : les index des accordéons métier existants sont préservés.
+// Légendes intégrées ; les index des accordéons métier sont préservés.
 D.NOTICE_PHOTOS["mark3"] = [
   {
     s: "data:image/jpeg;base64,/9j/7gAOQWRvYmUAZAAAAAAB/9sAQwAOCgsNCwkODQwNEA8OERYkFxYUFBYsICEaJDQuNzYzLjIyOkFTRjo9Tj4yMkhiSU5WWF1eXThFZm1lWmxTW11Z/9sAQwEPEBAWExYqFxcqWTsyO1lZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZ/8AAEQgDXAOCAwEiAAIRAQMRAf/EAB8AAAEFAQEBAQEBAAAAAAAAAAABAgMEBQYHCAkKC//EALUQAAIBAwMCBAMFBQQEAAABfQECAwAEEQUSITFBBhNRYQcicRQygZGhCCNCscEVUtHwJDNicoIJChYXGBkaJSYnKCkqNDU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6g4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2drh4uPk5ebn6Onq8fLz9PX29/j5+v/EAB8BAAMBAQEBAQEBAQEAAAAAAAABAgMEBQYHCAkKC//EALURAAIBAgQEAwQHBQQEAAECdwABAgMRBAUhMQYSQVEHYXETIjKBCBRCkaGxwQkjM1LwFWJy0QoWJDThJfEXGBkaJicoKSo1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoKDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uLj5OXm5+jp6vLz9PX29/j5+v/aAAwDAQACEQMRAD8A9JooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACkopM0ALRSEgdTUZnjBxuyfak2kBLmiqzXOD8qk/XimG4c9CB+FQ6kUOzLmaM1n7m7sWPvSrLIp4Yn2NT7aI+Vl/NFVFumB+ZQR6ipPtUXViV+oq1OL6isyeikDqRkEUZq7iFpaTNLQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFNZlXqwH1NAC0VEZ0A681H9p9F/A1DnFdR2ZZoziqTzvyxYKv8q5vU/GWnWhKK0l24PIj6Cp9ontqFjrjKg6sPzqM3S9gT+leeS/EDPEVgMdtzVWPj69ZsC0gHvuNHNPoh2R6Q1y5+6oA96Y0jsCCxwfSvPl8fXIP7y0hP0Y1Mnj8EfNZKD7MazaqMasdx+Zz60VxyePLY/etJB7hhTz49sQM/ZLj8CKzcJjujrs0ma45/H9pj93ZzE/7RFZ9148u5BttbaOLP8THJ/KhU5BzI9BqGa6t4BmaeKMf7TCvLbnxDqtyCHvnUHsnFVtMsLjWdUS1Wb97J/G5JFaKh3FzHod34u0i1Yr57TN/0zXI/Ose78fJtxaWZLf3pDx+lYd34Q1i0Y5tTKB/FGc5/Csma2mt22zwyRMP76kVoqMUTzM2n8bau0uU8pF/uheK1dP8e3UZ/wBLtgwPdG/xrjRTqvlQrnp9p4506VwsjNHn+8vH51uW+s2VwAY542B/utmvFaASOhI+hos11Ge7LPGwyGFPzXi1trepW3+rvJMejHIrYsvG1/bgCdEmHqPlNF2I9SorirLx7ayNtuI3iHqRkfpW3beJdOuCAlxGSffH86OZAbdFQJcxOMrIMetSqQwyCCKadwHUUUUwCiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKSqWq6rbaTaG4u32pnAA5LH0FAF2iuYg8a6XcDiQxZ/56LgVpW+pQXY3QXUcin+63Ss5TURpXNQsB1IFMM0Y/iFUiS3Od1FZOv2RXKWmuVA+UEmozcOegA/WoM0VDrSY+VDy7k5LEj07U08+/wBaSgsF+8QPqahybHZIXNFZt1rul2jFZr2LcOqqcmsa98dafBkW8cs7f98imoN7BdHVEBgQwypGCPWuG8Q+D2Tdc6YNyk/ND6fSq1x451Cf5bS2SPdwDgsal0m38S6pf2810JvIDhiXG1SK1hTlEnmRkReENcnHFi6A93IFaFp8OtVkP+kyQQj1DZNerYoNdFhOVzg4Phvbpjz7+R/XauK0IfAGjpjzPOlx2ZuK0tW8SWemSmEhppgMlE7fU1kf8JwM/wDHg+P98UyTUj8I6HEmz7BGw9WzmuU8b6RommaeEtIhFeu2VVT29/auoTxbp7afLcMSkka58purH2ry/U7+bU76S6uGJZzwP7o9KAMpEkY/McCpguBxT8UmKAErf8K3EFrfRTsQJkfoTjIrBo6cjgigD3W3uYbhQYpA3tnmlnt4LgYmhjkH+0oNeP6d4gu7FhljIo6ZOCPxrt9H8YRXO2OU7m7g8MKm9tx2KPjjw7bW9gNQsoBEyMBIqdMetcFXsupS2+paLeRpICGiPB6ivGARiqEXdP0671OR0soWmdBuYD0ouNMv7XP2i0mjx1ytdL4AnjttUKHrcJtGfXrXo7AFcOAVPUEcUAeEZpa9hvdJ0WQH7TawAn0GCfyri9e8M2iSo2lSbQT86SHAUeoNJtILHJUcA57itxdFtEx517vb0iWrcGmWqjMVi8x/vStipv2HY55dRvLbBgupU+jVrWXjDUISolfcR/EKutZQH5ZDBF/squ41Qv8ASLZoSbUSeaOcngGnYD0DQPEaanCPPURuejD7rV0FeGaVq0+myFUb903DKe3vXqPhjWGu4VguGUyYyjZ+8KoR0dFIDmloAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKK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" +
@@ -4353,9 +4169,6 @@ D.NOTICE_PHOTOS["mark3"] = [
 "3zx88eYu7iu9pCM0AeU3ngLVoNzQGK5RQTwcMfoK5+5069tM/aLSaLBwdy9DXu2BTXjSRGR1DKwwQRkEUAeA5HYg/jSg17Nd+FtGulw9jEvGP3Y2fyrA1D4fWksoayma2THKN83P1oA84zSg11OoeA9UtTm1Md5HyeDtI/z7Vz13p17Zc3VpNCM4yynB/GgCAGlFMBpQaALMNwU4PIqRp9xGBhaqA05TQBdHI9qY0wU4XkjvUHmNtC54FSWtrPeTLFbxs7k4AAoAiZix5ySa3NE8M3erODgxw93I4rpvD/gyODbPqI3v1Ef8q7SOJIkCRoqqOgAwKAMzR9DtdKi2xoGk7uR+laoopaACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAEpHRXXDKrfUZp1FAGRfeHdLv0YT2ce4/xqMMPoa5+7+HVjI6m1u57dQMEMN+T6129FAHlt/4C1O3kf7K0dzH/DztY/UVmSeGNbgjaWTT5AijLEMDx9Aa9lpCMjFAHk2heF7vVWEjL5cAOCxr0bSdEtNJjCwR5fu5HP4elXra2htIRFAgSMEnAqagBKWiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/2Q==",
     n: 1,
     c: "Vue d’ensemble du MARK-3 Watson",
-    caption_status: "repere_clair",
-    integration_decision: "retained_provisional",
-    note: "Notice MARK-3, page 1 : présentation du matériel.",
     source: "orig-mark3/obj0007_898x860.jpg",
     file: "01-mark3.jpg",
     sha256: "96705d78fc905f244ba2712f6289489c29e6af1b0cc0dbaec1520b0ed7d2d41e",
@@ -4366,9 +4179,6 @@ D.NOTICE_PHOTOS["mark3"] = [
 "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",
     n: 2,
     c: "Pompe et harnais au sol",
-    caption_status: "repere_clair",
-    integration_decision: "retained_provisional",
-    note: "Notice MARK-3, page 1, étape 1 : basculer le harnais vers l’avant.",
     source: "imgs-mark3/001-004-img-3.jpeg",
     file: "02-mark3.jpeg",
     sha256: "ef877fd0e30cc2d9a15fb5221071b8c9247810989bbdd723454da4dfeef3d0dc",
@@ -4381,9 +4191,6 @@ D.NOTICE_PHOTOS["mark3"] = [
 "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",
     n: 3,
     c: "Jerrican, flexible et raccord",
-    caption_status: "a_confirmer",
-    integration_decision: "retained_provisional",
-    note: "Notice MARK-3, page 1, autour de l’étape 2 : raccorder le flexible carburant. La cible exacte de la flèche reste à confirmer.",
     source: "imgs-mark3/001-005-img-4.jpeg",
     file: "03-mark3.jpeg",
     sha256: "93fb56370d6d88e3575c428c1e282f1a716af3456b2e8f6b9c5a33149be17310",
@@ -4393,9 +4200,6 @@ D.NOTICE_PHOTOS["mark3"] = [
 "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",
     n: 4,
     c: "Commande et témoin, vue rapprochée",
-    caption_status: "a_confirmer",
-    integration_decision: "retained_provisional",
-    note: "Notice MARK-3, page 1, autour de l’étape 3 : position du starter. L’organe visé par la flèche reste à confirmer.",
     source: "imgs-mark3/001-006-img-5.jpeg",
     file: "04-mark3.jpeg",
     sha256: "3b3ec7d5ca1b851a5c86818eaa77224f10cfe3e086fb0bf94179533bc803bec0",
@@ -4406,9 +4210,6 @@ D.NOTICE_PHOTOS["mark3"] = [
 "YXkaZ/5Hl/+KppCPHoh3q2mCK9YHgXw2ORp3/keT/4qnDwT4eHTT/8AyPJ/8VTEzy6JATksFHqTiuv8N6TJqLIVVlsVOXkYEebjsvqK6IeC/D+f+PDOOxmkI/LdW7FEkMaRxqFRRgKOgFAJDwMCilpKYxcUUUUAFFFFAH//2Q==",
     n: 5,
     c: "Levier IDLE / START et voyants",
-    caption_status: "repere_clair",
-    integration_decision: "retained_provisional",
-    note: "Notice MARK-3, page 2, étape 4 : placer le levier d’accélérateur sur START.",
     source: "imgs-mark3/002-001-img-7.jpeg",
     file: "05-mark3.jpeg",
     sha256: "c09f011af40203567f9415ea11a240dcd92620596a23b8741814009546359c3e",
@@ -4419,9 +4220,6 @@ D.NOTICE_PHOTOS["mark3"] = [
 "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",
     n: 6,
     c: "Vue de la pompe avec flèche",
-    caption_status: "a_confirmer",
-    integration_decision: "retained_provisional",
-    note: "Notice MARK-3, page 2, autour des étapes 6 à 8 : corde du démarreur et réglage de l’accélérateur. La cible exacte reste à confirmer.",
     source: "imgs-mark3/002-002-img-8.jpeg",
     file: "06-mark3.jpeg",
     sha256: "1b228235a01f4d886b8584342faaaa860b04ddb6cef5de51ba35737f8401d4b2",
@@ -4430,9 +4228,6 @@ D.NOTICE_PHOTOS["mark3"] = [
     s: "data:image/jpeg;base64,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",
     n: 7,
     c: "Bouton OFF et voyants",
-    caption_status: "a_confirmer",
-    integration_decision: "retained_provisional",
-    note: "Notice MARK-3, page 2, étape 9 : bouton OFF. Le recadrage est petit et fait partiellement doublon avec la vue des voyants.",
     source: "imgs-mark3/002-003-img-9.jpeg",
     file: "07-mark3.jpeg",
     sha256: "730a950aeb7e804c3600bb87612b3bae4bc88f18d396c910a18554f53d6d2381",
@@ -4443,9 +4238,6 @@ D.NOTICE_PHOTOS["mark3"] = [
 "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",
     n: 8,
     c: "Libellés des témoins DEL",
-    caption_status: "repere_clair",
-    integration_decision: "retained_provisional",
-    note: "Notice MARK-3, page 2 : repère visuel des témoins WARM UP, RUN, FUEL, OVERSPEED, OVERHEAT et MAINTENANCE.",
     source: "orig-mark3/obj0544_357x587.jpg",
     file: "08-mark3.jpg",
     sha256: "577765f4625cb74f13a1290b13a3272e73cc11dea0ab7cbe1d3ec8422cf6bd85",
@@ -4457,9 +4249,6 @@ D.NOTICE_PHOTOS["efp500"] = [
 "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",
     n: 9,
     c: "Vue d’ensemble de la motopompe flottante",
-    caption_status: "repere_clair",
-    integration_decision: "retained_provisional",
-    note: "Notice EFP-500-FL, page 1 : présentation du matériel.",
     source: "orig-efp/obj0032_445x321.jpg",
     file: "09-efp500fl.jpg",
     sha256: "3a28bbb4faf011ddd9937d667e0e1be075f0c5c79c83abd97d7641bd32fdf80b",
@@ -4471,9 +4260,6 @@ D.NOTICE_PHOTOS["efp500"] = [
 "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",
     n: 11,
     c: "Commandes et flèches vertes",
-    caption_status: "a_confirmer",
-    integration_decision: "retained_provisional",
-    note: "Notice EFP-500-FL, page 2 : zone des boutons ON/OFF, de démarrage et du starter. La correspondance de chaque flèche reste à confirmer.",
     source: "imgs-efp/002-002-img-4.jpeg",
     file: "11-efp500fl.jpeg",
     sha256: "0be5bef750986fccdb31aa068fc0b19d1f95c39fcf5489ed5ceaf87650a1cdb8",
@@ -4484,9 +4270,6 @@ D.NOTICE_PHOTOS["efp500"] = [
 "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",
     n: 12,
     c: "Filtre à air et levier d’accélérateur",
-    caption_status: "a_confirmer",
-    integration_decision: "retained_provisional",
-    note: "Notice EFP-500-FL, page 2 : zone annoncée filtre à air / levier accélérateur. Les cibles des flèches restent à confirmer.",
     source: "imgs-efp/002-003-img-5.jpeg",
     file: "12-efp500fl.jpeg",
     sha256: "6aa35cd3301049a80e3762b4b47e86b5bc126e1c8afd975b3ee76097f2ad8bac",
@@ -4498,9 +4281,6 @@ D.NOTICE_PHOTOS["efp500"] = [
 "tjHUEjt6Z5x70UUgJxPbeZCXuUj/hdwMtjrk464NRC8+zYEU6TDJ3GTODg+jZGcUUUWC5bkvonSJxNCkgVVPy8NjrwPr14qWLWoprh4pUijjjHyyGQc/wBRRRRyoCWPULSGVrhb3M7r83JwMHgY5Hb2qcarZKpc3Kl+o24xzRRRyoVyRdWtliJiniUt0XcM/WorXVbV4MXF0oYHAAO7PvRRQlZib0P/2Q==",
     n: 13,
     c: "Dessus moteur et commandes",
-    caption_status: "a_confirmer",
-    integration_decision: "retained_provisional",
-    note: "Notice EFP-500-FL, page 2 : zone carburateur / vanne carburant. Les cibles des flèches restent à confirmer.",
     source: "imgs-efp/002-004-img-6.jpeg",
     file: "13-efp500fl.jpeg",
     sha256: "81ccdb2bfc7f3b77373097c9ee76733103aeb2d49a304f5e96c7eeccd51a0dba",
@@ -4514,9 +4294,6 @@ D.NOTICE_PHOTOS["efp500"] = [
 "AD24z1qI38lktzdX1z5UsShYU3kGQMCcKMg46ZwfStzSrO1/wCEyMUlvHKsqDJlG4gegPp7VX1HTLedlSTcyJJgK2CPlAwcEdeMcUrBcSO0ae3tbi2ffIwUAybXl3FjwhIPQnr7Y4NN1G0k3SWxhtDJDmRZ4SQ5J4PH8Rzg8HAx2Awes1ixtorOJoYliwRxH8oxuzisL+zbdr1UAKBZCwKYU9M447UuYZzxitI4GkVnmkjdXKt90rngsBynPHGfTpW1JeTyBbmyVZbpkRZWUIRgDGAScdueeT9Kq6fBFeXlxbXEMTpIhO7y1DKQDypA4JxzW5FZ20djabII0YoQzKoBbB71VhXP/9k=",
     n: 14,
     c: "Batterie externe JUMP STARTER",
-    caption_status: "repere_clair",
-    integration_decision: "retained_provisional",
-    note: "Notice EFP-500-FL, page 2, étapes 5 et 11 : batterie externe et câblage.",
     source: "imgs-efp/002-005-img-7.jpeg",
     file: "14-efp500fl.jpeg",
     sha256: "a34d9cd040419743147579d0416d9ebfb393733fa90c5d77cfc9ec9f9249993e",
@@ -4528,12 +4305,9 @@ D.NOTICE_PHOTOS["efp500"] = [
 "GQBtb8qKK6WfOcqKdzdxRRNK6MQgJwPauXl1zVNRkaCxMFsgOAzAlv/AK1FFOw+RDbqzu7TQ2mkuDLcSSNG7GQ9No9vY1xx0qc8l0PPdj/hRRULqbSpQ00Nbw5oi3F+FughUEMdp547dK9etNSgsbRY4omSNF4CADAA7UUVL1MLCweIprxd8JMFs2QHChpT+uB+tWLR9OjPnNFLNMDzPOA8h/EngfSiikkieVEWqeKbOyR1W2mlkHADYVfxxmuVbxRqN65S3W3gY5HCnoe2ef5UUU7E8qNbQmWBGttQJkklDSeYgyc+5yD+RFYetWNjqi282JBcJuSTaoRGx0PGST9TRRVtKw4xVzmNR0x4EU2snln1LHNd9p13pp0a1W9tHuJtghkxhd3vuB3H8aKKdlY1dON9jitUtZr+6+ylovs9u5MW5RuXn1xz+NSwaFAqgysXPv0oorklFH0WBfJH3S/FZwwj5EUfhU4AA4FFFTyI751ZpaMRsYyQcDmkAEnzAce5ooqlFIh1pu12f//Z",
     n: 15,
     c: "Batterie installée et connexions",
-    caption_status: "a_confirmer",
-    integration_decision: "retained_provisional",
-    note: "Notice EFP-500-FL, page 2 : batterie externe et connexions. Le deuxième visuel de batterie peut faire doublon.",
     source: "imgs-efp/002-006-img-8.jpeg",
     file: "15-efp500fl.jpeg",
     sha256: "7412bb62ea6cdb8bad95691feb5c87d5f40e3d2f1a8a4b02adfcee5c12d22c22",
   }
 ];
-// Le visuel n° 10 est exclu : ni son fichier ni ses octets ne sont intégrés.
+// Le visuel n° 10 reste exclu du paquet applicatif.
