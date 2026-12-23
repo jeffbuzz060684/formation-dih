@@ -1,15 +1,15 @@
-// DIH — Formation & Inter — application vanilla (PWA) — v16 locale
-// v16 : design coloré, accueil réorganisé, accès rapides et navigation visuelle.
-// v16 : corrections validées, inventaires, masses et sources neutres.
+// DIH — Formation & Inter — application vanilla (PWA) — v17 locale
+// v17 : design coloré, accueil réorganisé, accès rapides et navigation visuelle.
+// v17 : corrections validées, inventaires, masses et indications documentaires retirées.
 // La navigation interne conserve les 7 onglets principaux.
-// Les données opérationnelles sont dans web-v16-ops-data.js (DIH_OPS), corrigées
-// selon les arbitrages de Jade. Le cœur métier web-v16-core.js reste inchangé.
+// Les données opérationnelles sont dans web-v17-ops-data.js (DIH_OPS), corrigées
+// selon les arbitrages de Jade. Le cœur métier web-v17-core.js reste inchangé.
 // v13 : correctifs (scroll remis à zéro au changement d'onglet/pompe, accordéon
 // « Tout ouvrir » qui compte les photos, metas iOS, thème système au 1er lancement,
 // accessibilité aria-expanded/aria-current/clavier sur les schémas, contraste .src).
 // v12 : renommage (formation + intervention), thème clair/sombre commutable,
 // onglet Intervention dédié (démarrage motopompes, carburants, signes STANAG).
-// Réutilise D, SVGS, SIGNES du cœur web-v16-core.js, contenu verrouillé.
+// Réutilise D, SVGS, SIGNES du cœur web-v17-core.js, contenu verrouillé.
 (function () {
   "use strict";
   var LS_CHECKS = "dih-checks-v1";
@@ -19,7 +19,7 @@
   // Nouvelles clés dédiées : aucune réutilisation des checklists/quiz/UI v13.
   var LS_RETURN = "dih-return-v1";
   var LS_OPS_UI = "dih-ops-ui-v1";
-  var FB_VERSION = "v16";
+  var FB_VERSION = "v17";
 
   function loadLS(key, fb) {
     try {
@@ -371,7 +371,6 @@
     }
     var qs = quizScore(mod.id, mod.quiz);
     h += accCard(tk, mod.sections.length, accHead("✏️", "Contrôle des connaissances", '<span class="qscore">' + qs + '/' + mod.quiz.length + '</span>'), renderQuiz(mod.id, mod.quiz));
-    h += '<p class="src">Source : ' + esc(mod.source) + '</p>';
     return h;
   }
 
@@ -430,7 +429,6 @@
       h += accCard(tk, idx, accHead("📷", "Photos de la fiche"), renderNoticePhotos(D.NOTICE_PHOTOS[doc.id]));
       idx++;
     }
-    h += '<p class="src">Source : ' + esc(doc.source) + '</p>';
     return h;
   }
 
@@ -500,7 +498,6 @@
     if (indexes.photos !== undefined) {
       h += accCard(tk, indexes.photos, accHead("📷", "Photos de la notice"), renderNoticePhotos(D.NOTICE_PHOTOS[p.id]));
     }
-    h += '<p class="src">Source : ' + esc(p.source) + '</p>';
     return h;
   }
 
@@ -547,7 +544,6 @@
     h += '<div class="note">📱 ' + esc(c.mywaterax) + '</div>';
     if (c.imgApp) h += '<div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir la photo"><img src="' + c.imgApp + '" alt="Application MyWATERAX Pump Dashboard"></div><div class="zhint">👆 MyWATERAX Pump Dashboard (Watson Edition) — touche pour agrandir</div>';
     h += '<div class="note key">⚠️ ' + esc(c.persiste) + '</div>';
-    h += '<p class="src">Source : ' + esc(c.source) + '</p>';
     return h;
   }
 
@@ -610,10 +606,10 @@
 
   function heroArt() {
     return '<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 220 150" focusable="false">'
-      + '<defs><linearGradient id="v16HeroBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"></stop><stop offset="1" stop-color="#fb923c"></stop></linearGradient></defs>'
+      + '<defs><linearGradient id="v17HeroBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"></stop><stop offset="1" stop-color="#fb923c"></stop></linearGradient></defs>'
       + '<circle cx="110" cy="76" r="62" fill="#ffffff" opacity="0.08"></circle>'
       + '<path d="M28 34H192M110 14V34M55 34L38 52M165 34l17 18" fill="none" stroke="#a5f3fc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>'
-      + '<path d="M66 78c0-16 14-28 32-28h26c14 0 24 8 30 20l14 4c5 2 5 9-1 11l-19 5c-8 14-22 22-40 22H86c-12 0-20-8-20-20z" fill="url(#v16HeroBody)"></path>'
+      + '<path d="M66 78c0-16 14-28 32-28h26c14 0 24 8 30 20l14 4c5 2 5 9-1 11l-19 5c-8 14-22 22-40 22H86c-12 0-20-8-20-20z" fill="url(#v17HeroBody)"></path>'
       + '<path d="M103 53h25c10 0 18 6 23 15h-48z" fill="#0f172a" opacity="0.88"></path>'
       + '<path d="M74 111l-12 14M142 111l14 14M58 125h22M144 125h24M66 88H45l-18 12" fill="none" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>'
       + '<circle cx="25" cy="102" r="5" fill="#fbbf24"></circle>'
@@ -733,7 +729,7 @@
   }
 
   // ==================================================================
-  // V16 — RETOUR, INVENTAIRES V5, MASSES ET SOURCES
+  // V17 — RETOUR, INVENTAIRES V5 ET MASSES
   // Routes internes accessibles par cartes : la tabbar reste à 7 entrées.
   // ==================================================================
   function opsData() { return (typeof DIH_OPS !== "undefined" && DIH_OPS) ? DIH_OPS : null; }
@@ -769,7 +765,7 @@
   }
   function renderOpsHomeCards(compact) {
     var data = opsData();
-    if (!data) return '<div class="note">Les données v16 ne sont pas chargées.</div>';
+    if (!data) return '<div class="note">Les données v17 ne sont pas chargées.</div>';
     var done = opsReturnDone(), total = data.return_checklist.stats.items;
     var h = '<section class="ops-home" aria-label="Opérations et inventaires">';
     h += '<div class="ops-section-title"><div><h2>Opérations & inventaires</h2><p>Retour terrain, v5 et masses, sans quitter l’app.</p></div><span class="ops-version">v5</span></div>';
@@ -778,7 +774,6 @@
     h += opsCard("📋", "Inventaires v5", data.stats.inventory_items + " lignes · 3 engins", "ops-inventory", "blue");
     h += opsCard("⚖️", "Masses", data.stats.masses + " masses unitaires", "ops-masses", "amber");
     h += '</div>';
-    h += '<button type="button" class="ops-sources-link" data-ops-go="ops-sources"><span>🔎</span><span><b>Sources & méthode</b><small>Références des données intégrées</small></span><span class="chev">›</span></button>';
     h += '</section>';
     return h;
   }
@@ -786,8 +781,7 @@
     var items = [
       ["ops-return", "✅", "Retour"],
       ["ops-inventory", "📋", "Inventaires"],
-      ["ops-masses", "⚖️", "Masses"],
-      ["ops-sources", "🔎", "Sources"]
+      ["ops-masses", "⚖️", "Masses"]
     ];
     var h = '<div class="ops-backrow"><button type="button" class="ops-back" data-ops-go="accueil">← Accueil</button><span>Données locales · hors ligne</span></div>';
     h += '<nav class="ops-nav" aria-label="Navigation opérations">';
@@ -868,7 +862,7 @@
       var items = [];
       for (var j = 0; j < section.items.length; j++) {
         var item = section.items[j];
-        var haystack = opsNorm(item.designation + " " + section.label + " " + item.cell + " " + item.quantity_cell);
+        var haystack = opsNorm(item.designation + " " + section.label);
         if (!query || haystack.indexOf(query) !== -1) items.push(item);
       }
       if (items.length) out.push({ section: section, items: items });
@@ -932,7 +926,7 @@
     }
     h += '</div>';
     h += '<section class="card ops-vehicle-card"><div class="ops-vehicle-visual">';
-    if (image) h += '<button type="button" class="ops-photo-btn" data-ops-zoom="' + vehicle.id + '" aria-label="Agrandir la photo ' + esc(vehicle.name) + '"><img src="' + image.data_uri + '" alt="' + esc(vehicle.name + " — photo extraite du classeur v5") + '"><span>👆 Agrandir</span></button>';
+    if (image) h += '<button type="button" class="ops-photo-btn" data-ops-zoom="' + vehicle.id + '" aria-label="Agrandir la photo ' + esc(vehicle.name) + '"><img src="' + image.data_uri + '" alt="' + esc(vehicle.name + " — photo du véhicule") + '"><span>👆 Agrandir</span></button>';
     h += '</div><div class="ops-vehicle-info"><div class="ops-vehicle-name"><h2>' + esc(vehicle.name) + '</h2><span>' + esc(vehicle.version) + '</span></div><p>' + esc(vehicle.model) + '</p><div class="ops-specs">';
     for (var s = 0; s < vehicle.specs.length; s++) {
       var spec = vehicle.specs[s];
@@ -946,12 +940,12 @@
     }
     h += '</details></div></section>';
 
-    h += '<div class="ops-filters"><label class="ops-search"><span>🔎</span><input type="search" data-ops-search="inventory" value="' + esc(APP.ops.inventoryQuery) + '" placeholder="Matériel, section, cellule…" aria-label="Rechercher dans l’inventaire"></label>';
+    h += '<div class="ops-filters"><label class="ops-search"><span>🔎</span><input type="search" data-ops-search="inventory" value="' + esc(APP.ops.inventoryQuery) + '" placeholder="Matériel ou section…" aria-label="Rechercher dans l’inventaire"></label>';
     h += '<label class="ops-select"><span class="sr-only">Filtrer par section</span><select data-ops-select="inventorySection"><option value="all">Toutes les sections</option>';
     for (var o = 0; o < vehicle.sections.length; o++) {
       var option = vehicle.sections[o];
       if (!option.items.length) continue;
-      h += '<option value="' + esc(option.id) + '"' + (APP.ops.inventorySection === option.id ? ' selected' : '') + '>' + esc(option.label + " · " + option.cell) + '</option>';
+      h += '<option value="' + esc(option.id) + '"' + (APP.ops.inventorySection === option.id ? ' selected' : '') + '>' + esc(option.label) + '</option>';
     }
     h += '</select></label></div>';
     var filtered = opsFilteredSections(vehicle), resultCount = 0;
@@ -961,12 +955,12 @@
     h += '</div><div class="ops-inventory-list">';
     for (var q = 0; q < filtered.length; q++) {
       var row = filtered[q], section = row.section, open = opsSectionOpen(vehicle, section);
-      h += '<section class="card ops-inventory-section"><button type="button" class="ops-section-head" data-ops-section="' + esc(section.id) + '" aria-expanded="' + (open ? "true" : "false") + '"><span class="ops-section-icon">📍</span><span><b>' + esc(section.label) + '</b><small>' + esc(section.cell + " · bloc " + section.column_group + " · " + row.items.length + " ligne(s)") + '</small></span><span class="chev">▾</span></button>';
+      h += '<section class="card ops-inventory-section"><button type="button" class="ops-section-head" data-ops-section="' + esc(section.id) + '" aria-expanded="' + (open ? "true" : "false") + '"><span class="ops-section-icon">📍</span><span><b>' + esc(section.label) + '</b><small>' + esc(row.items.length + " ligne(s)") + '</small></span><span class="chev">▾</span></button>';
       if (open) {
         h += '<ul class="ops-item-list">';
         for (var it = 0; it < row.items.length; it++) {
           var item = row.items[it];
-          h += '<li><div><b>' + esc(item.designation) + '</b><small>Source ' + esc(item.cell) + ' · qté ' + esc(item.quantity_cell) + '</small>' + (item.note ? '<small class="ops-item-note">' + esc(item.note) + '</small>' : '') + '</div><span class="ops-qty">× ' + esc(opsFmt(item.quantity)) + '</span></li>';
+          h += '<li><div><b>' + esc(item.designation) + '</b>' + (item.note ? '<small class="ops-item-note">' + esc(item.note) + '</small>' : '') + '</div><span class="ops-qty">× ' + esc(opsFmt(item.quantity)) + '</span></li>';
         }
         h += '</ul>';
       }
@@ -974,7 +968,6 @@
     }
     h += '</div>';
     if (!resultCount) h += '<div class="card ops-empty"><b>Aucun résultat</b><p>Essayez un autre terme ou réinitialisez les filtres.</p><button type="button" class="link-btn" data-ops-reset-filters="inventory">Tout afficher</button></div>';
-    h += '<p class="src">Règle de lecture : « NBRE » dans une cellule de quantité indique un titre de section. Les contenants nommés dans ces titres ne sont pas comptés une seconde fois comme articles. Source : ' + esc(data.meta.inventory_source.file) + '.</p>';
     return h;
   }
 
@@ -997,7 +990,7 @@
     for (var i = 0; i < data.masses.length; i++) {
       var mass = data.masses[i];
       if (APP.ops.massFamily !== "all" && mass.family !== APP.ops.massFamily) continue;
-      var haystack = opsNorm(mass.designation + " " + mass.family + " " + mass.source_cell);
+      var haystack = opsNorm(mass.designation + " " + mass.family);
       if (!query || haystack.indexOf(query) !== -1) out.push(mass);
     }
     out.sort(function (a, b) {
@@ -1011,8 +1004,8 @@
     var data = opsData();
     if (!data) return '<div class="note">Masses indisponibles.</div>';
     var h = opsSectionTitle("⚖️", "MASSES", data.stats.masses + " valeurs unitaires en kg", "amber");
-    h += '<div class="note key">⚖️ Masses unitaires en kg · CSV « ' + esc(data.meta.mass_source.modification) + ' ».</div>';
-    h += '<div class="ops-filters ops-filters-mass"><label class="ops-search"><span>🔎</span><input type="search" data-ops-search="mass" value="' + esc(APP.ops.massQuery) + '" placeholder="Matériel ou cellule…" aria-label="Rechercher une masse"></label><div class="ops-select-grid">';
+    h += '<div class="note key">⚖️ Masses unitaires en kg.</div>';
+    h += '<div class="ops-filters ops-filters-mass"><label class="ops-search"><span>🔎</span><input type="search" data-ops-search="mass" value="' + esc(APP.ops.massQuery) + '" placeholder="Matériel…" aria-label="Rechercher une masse"></label><div class="ops-select-grid">';
     h += '<label><span class="sr-only">Filtrer par famille</span><select data-ops-select="massFamily"><option value="all">Toutes familles</option>';
     var families = opsMassFamilies(data);
     for (var f = 0; f < families.length; f++) h += '<option value="' + esc(families[f]) + '"' + (APP.ops.massFamily === families[f] ? ' selected' : '') + '>' + esc(families[f]) + '</option>';
@@ -1023,7 +1016,7 @@
     h += '</div><section class="card ops-mass-list"><ul>';
     for (var m = 0; m < masses.length; m++) {
       var mass = masses[m];
-      h += '<li><span class="ops-list-ico">⚖️</span><div><b>' + esc(mass.designation) + '</b><small>' + esc(mass.family + " · CSV " + mass.source_cell + " · ligne " + mass.source_row) + '</small></div><strong>' + esc(opsFmt(mass.mass_kg)) + ' <small>kg</small></strong></li>';
+      h += '<li><span class="ops-list-ico">⚖️</span><div><b>' + esc(mass.designation) + '</b><small>' + esc(mass.family) + '</small></div><strong>' + esc(opsFmt(mass.mass_kg)) + ' <small>kg</small></strong></li>';
     }
     h += '</ul>';
     if (!masses.length) h += '<p class="ops-empty">Aucune masse ne correspond aux filtres.</p>';
@@ -1036,31 +1029,18 @@
     saveOpsUI();
     render();
   }
-  function renderOpsSources() {
-    var data = opsData();
-    if (!data) return '<div class="note">Sources indisponibles.</div>';
-    var names = [];
-    for (var i = 0; i < data.vehicles.length; i++) names.push(data.vehicles[i].name);
-    var h = opsSectionTitle("🔎", "SOURCES & MÉTHODE", "Références des données intégrées", "sky");
-    h += '<section class="card ops-source-card"><h2>Inventaire</h2><p>' + esc(data.meta.inventory_source.file) + '</p><p>Engins : ' + esc(names.join(", ")) + ' · O1 = ' + esc(data.meta.inventory_source.version) + '.</p></section>';
-    h += '<section class="card ops-source-card"><h2>Masses</h2><p>' + esc(data.meta.mass_source.file) + '</p><p>' + esc(data.meta.mass_source.modification) + ' · ' + data.meta.mass_source.record_count + ' valeurs unitaires en kg.</p></section>';
-    h += '<section class="card ops-source-card"><h2>Retour d’intervention</h2><p>' + esc(data.meta.return_source.file) + '</p><p>' + data.meta.return_source.paragraphs + ' paragraphes sources.</p></section>';
-    h += '<section class="card ops-source-card"><h2>Règle de lecture</h2><p>' + esc(data.quality.section_rule) + '</p></section>';
-    return h;
-  }
   function renderOps() {
     var body = "";
     if (APP.tab === "ops-return") body = renderOpsReturn();
     else if (APP.tab === "ops-inventory") body = renderOpsInventory();
     else if (APP.tab === "ops-masses") body = renderOpsMasses();
-    else if (APP.tab === "ops-sources") body = renderOpsSources();
     else body = '<div class="note">Vue opérations inconnue.</div>';
     return renderOpsNav(APP.tab) + body;
   }
   function opsZoom(vehicleId) {
     var vehicle = opsVehicle(vehicleId), images = opsImages(), image = images[vehicleId];
     if (!vehicle || !image) return;
-    openZoom('<img src="' + image.data_uri + '" alt="' + esc(vehicle.name + " — photo du classeur v5") + '">');
+    openZoom('<img src="' + image.data_uri + '" alt="' + esc(vehicle.name + " — photo du véhicule") + '">');
   }
 
   // ------------------------------------------------------------------
@@ -1316,7 +1296,7 @@
     if (route === "accueil" || route === "intervention") { setTab(route); return; }
     if (route === "ops-inventory") { opsGoInventory(APP.ops.vehicle, APP.ops.inventoryQuery); return; }
     if (route === "ops-masses") { opsGoMasses(); return; }
-    if (route === "ops-return" || route === "ops-sources") { setTab(route); return; }
+    if (route === "ops-return") { setTab(route); return; }
   }
   function restoreOpsSearchFocus(kind) {
     if (typeof document === "undefined" || !document.querySelector) return;
@@ -1379,7 +1359,7 @@
       var valid = false;
       var tabs = tabsDef();
       for (var i = 0; i < tabs.length; i++) if (tabs[i].id === APP.ui.last) valid = true;
-      var opsRoutes = ["ops-return", "ops-inventory", "ops-masses", "ops-sources"];
+      var opsRoutes = ["ops-return", "ops-inventory", "ops-masses"];
       for (var r = 0; r < opsRoutes.length; r++) if (opsRoutes[r] === APP.ui.last) valid = true;
       if (valid) APP.tab = APP.ui.last;
     }
