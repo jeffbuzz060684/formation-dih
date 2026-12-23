@@ -1,3 +1,3 @@
 [build]
-  command = "node tools/gen-icons.js"
+  command = "node tools/assemble.js && node test-harness.js && node tools/gen-icons.js"
   publish = "."

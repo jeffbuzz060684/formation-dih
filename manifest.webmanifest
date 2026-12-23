@@ -1,14 +1,14 @@
 {
   "name": "DIH — Formation & Inter — BMPM",
   "short_name": "DIH F&I",
-  "description": "DIH Formation & Inter : formation équipier/chef d'équipe + aide-mémoire intervention (fiche réflexe N°1, grue CM, démarrage des 4 motopompes, signes STANAG) — BMPM / SOS HELI",
+  "description": "DIH Formation & Inter v15 : formation, intervention, retour d'intervention, inventaires v5 VRCG/VHR/CM, masses et clés — BMPM / SOS HELI, hors ligne",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#070d1f",
+  "theme_color": "#070d1f",
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },

@@ -1,9 +1,13 @@
-// test-harness.js — DIH Formation & Inter v13 — harnais de tests
+// test-harness.js — DIH Formation & Inter v15 — harnais de tests
 // Usage : node test-harness.js (à la racine du dépôt)
 // Vérifie : structure index.html, cœur de données, rendu app, interactions,
 // checklists, quiz, persistance, accordéons v3, PWA (sw/manifest/version/workflow), icônes.
 // v13 : scroll en haut au changement d'onglet/pompe, accordéon photos compté,
 // metas iOS, thème système, accessibilité (aria-expanded/aria-current/clavier), CI.
+// v15 : 4 scripts (thème + cœur + ops-data + app), retour, inventaires v5,
+// masses/clés, réserves, persistance dédiée et exclusion explicite du photo n° 10.
+// v15 design : accueil hiérarchisé, illustration SVG interne, cartes colorées,
+// navigation à tons, objectifs repliables, thèmes et petites largeurs contrôlés.
 // Compatibilité : node >= 18 ; aussi exécutable en sandbox avec fs stubbé.
 
 var fs = null;
@@ -28,6 +32,11 @@ function eq(a, b) {
   return true;
 }
 function cnt(html, re) { return (html.match(re) || []).length; }
+// Retire les charges base64 avant de rechercher du texte visible : les octets
+// d'une image peuvent contenir fortuitement une suite de trois lettres.
+function withoutImages(src) {
+  return String(src).replace(/"data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=]*"(?:\s*\+\s*"[A-Za-z0-9+/=]*")*/g, '"[image]"');
+}
 
 (async function () {
 
@@ -45,7 +54,7 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("structure: apple-touch-icon", index.indexOf("apple-touch-icon") !== -1);
   ok("structure: div#app", index.indexOf('id="app"') !== -1);
   ok("structure: div#badge", index.indexOf('id="badge"') !== -1);
-  ok("structure: 3 blocs script équilibrés (thème + cœur + app)", (index.match(/<script>/g) || []).length === 3 && (index.match(/<\/script>/g) || []).length === 3);
+  ok("structure: 4 blocs script équilibrés (thème + cœur + ops-data + app)", (index.match(/<script>/g) || []).length === 4 && (index.match(/<\/script>/g) || []).length === 4);
   ok("structure: pas de mojibake UTF-8", index.indexOf("Ã") === -1 && index.indexOf("Â") === -1);
   ok("structure: titre DIH — Formation & Inter", index.indexOf("DIH — Formation") !== -1);
   ok("v12: early script thème (dih-theme-v1)", index.indexOf("dih-theme-v1") !== -1 && index.indexOf("data-theme") !== -1);
@@ -100,7 +109,7 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   var fetchCalls = [];
   var fetch = function (url, opts) {
     fetchCalls.push(url);
-    return Promise.resolve({ json: function () { return Promise.resolve({ app: "formation-dih", version: "v13", date: "2026-12-23" }); } });
+    return Promise.resolve({ json: function () { return Promise.resolve({ app: "formation-dih", version: "v15", date: "2026-12-23" }); } });
   };
   var APP_EL = { innerHTML: "", querySelectorAll: function (sel) { return QSA(this.innerHTML, sel.slice(1, -1)); } };
   var BADGE_EL = { textContent: "💾 Hors ligne" };
@@ -125,14 +134,33 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   var window = win; win.window = win;
 
   function QSA(html, attr) {
+    // v15 : les champs de recherche et selects sont aussi simulés pour tester
+    // les vrais handlers input/change, pas seulement les fonctions publiques.
+    if (attr === "data-ops-search" || attr === "data-ops-select") return QSA_VALUE(html, attr);
     var re = new RegExp('<button[^>]*' + attr + '="([^"]*)"[^>]*>', "g");
     var out = [], m;
     while ((m = re.exec(html)) !== null) {
       (function (mm) {
         out.push({
           getAttribute: function () { return mm[1]; },
-          addEventListener: function (type, fn) { listeners.clicks.push({ attr: attr, val: mm[1], fn: fn }); }
+          addEventListener: function (type, fn) { listeners.clicks.push({ attr: attr, val: mm[1], fn: fn, type: type }); }
         });
+      })(m);
+    }
+    return out;
+  }
+  function QSA_VALUE(html, attr) {
+    var re = new RegExp('<(input|select)\\b[^>]*' + attr + '="([^"]*)"[^>]*>', "g");
+    var out = [], m;
+    while ((m = re.exec(html)) !== null) {
+      (function (mm) {
+        var valueMatch = mm[0].match(/\svalue="([^"]*)"/);
+        var el = {
+          value: valueMatch ? valueMatch[1] : "",
+          getAttribute: function () { return mm[2]; },
+          addEventListener: function (type, fn) { listeners.clicks.push({ attr: attr, val: mm[2], fn: fn, type: type, el: el }); }
+        };
+        out.push(el);
       })(m);
     }
     return out;
@@ -141,18 +169,19 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   var scripts = [];
   var sre = /<script>([\s\S]*?)<\/script>/g, sm;
   while ((sm = sre.exec(index)) !== null) scripts.push(sm[1]);
-  ok("eval: 3 scripts extraits (thème + cœur + app)", scripts.length === 3);
+  ok("eval: 4 scripts extraits (thème + cœur + ops-data + app)", scripts.length === 4);
 
-  var coreSrc = null, appSrc = null;
+  var coreSrc = null, opsSrc = null, appSrc = null;
   scripts.forEach(function (s) {
     if (s.indexOf("var D =") !== -1) coreSrc = s;
+    if (s.indexOf("var DIH_OPS =") !== -1) opsSrc = s;
     if (s.indexOf("__DIH_APP") !== -1) appSrc = s;
   });
-  ok("eval: cœur et app identifiés", coreSrc !== null && appSrc !== null);
+  ok("eval: cœur, ops-data et app identifiés", coreSrc !== null && opsSrc !== null && appSrc !== null);
 
   var evalErr = null;
-  try { eval(scripts[0]); eval(coreSrc); eval(appSrc); } catch (e) { evalErr = e; }
-  ok("eval: thème + cœur + app évalués sans erreur", evalErr === null);
+  try { eval(scripts[0]); eval(coreSrc); eval(opsSrc); eval(appSrc); } catch (e) { evalErr = e; }
+  ok("eval: thème + cœur + ops-data + app évalués sans erreur", evalErr === null);
   if (evalErr) ok("eval: détail " + evalErr.message, false);
 
   // ============================================================
@@ -355,8 +384,8 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   // ============================================================
   await null; await null; await null; await null;
   ok("badge: fetch version.json", fetchCalls.length >= 1 && fetchCalls[0] === "version.json");
-  ok("badge: texte 💾 Hors ligne · v13", BADGE_EL.textContent === "💾 Hors ligne · v13");
-  ok("badge: APP.version v13", A.APP.version === "v13");
+  ok("badge: texte 💾 Hors ligne · v15", BADGE_EL.textContent === "💾 Hors ligne · v15");
+  ok("badge: APP.version v15", A.APP.version === "v15");
 
   // ============================================================
   // 9. PERSISTANCE (ré-éval = rechargement)
@@ -375,7 +404,7 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   // 10. PWA — sw, manifest, version, workflow, icône
   // ============================================================
   var sw = slurp("sw.js");
-  ok("sw: cache formation-dih-v13", sw.indexOf('"formation-dih-v13"') !== -1);
+  ok("sw: cache formation-dih-v15", sw.indexOf('"formation-dih-v15"') !== -1);
   ok("sw: shell index.html", sw.indexOf('"./index.html"') !== -1);
   ok("sw: shell manifest + icon svg", sw.indexOf('"./manifest.webmanifest"') !== -1 && sw.indexOf('"./icon.svg"') !== -1);
   ok("sw: shell icônes PNG", sw.indexOf("icon-192.png") !== -1 && sw.indexOf("icon-512.png") !== -1);
@@ -389,14 +418,14 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("manifest: standalone", manifest.display === "standalone");
   ok("manifest: start_url ./", manifest.start_url === "./");
   ok("manifest: scope ./", manifest.scope === "./");
-  ok("manifest: fond sombre", manifest.background_color === "#0f172a" && manifest.theme_color === "#0f172a");
+  ok("manifest: fond sombre v15", manifest.background_color === "#070d1f" && manifest.theme_color === "#070d1f");
   ok("manifest: 3 icônes", manifest.icons.length === 3);
   ok("manifest: 192 png", manifest.icons.some(function (ic) { return ic.sizes === "192x192" && ic.type === "image/png"; }));
   ok("manifest: 512 maskable", manifest.icons.some(function (ic) { return ic.sizes === "512x512" && ic.purpose === "maskable"; }));
 
   var version = JSON.parse(slurp("version.json"));
   ok("version: app formation-dih", version.app === "formation-dih");
-  ok("version: v13", version.version === "v13");
+  ok("version: v15", version.version === "v15");
   ok("v8: footer sources retiré", index.indexOf("Contenu extrait") === -1 && index.indexOf("<footer>") === -1);
   ok("version: date", version.date === "2026-12-23");
 
@@ -479,7 +508,7 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("mp: onglet rendu — MARK 3 par défaut", APP_EL.innerHTML.indexOf("MARK 3 WATSON") !== -1);
   ok("mp: 5 sous-onglets (4 pompes + comparatif)", cnt(APP_EL.innerHTML, /data-pump="/g) === 5);
   ok("mp: sous-onglet actif mark3", APP_EL.innerHTML.indexOf('class="subtab active" data-pump="mark3"') !== -1);
-  ok("mp: 6 cartes (carburant + specs + démarrage + arrêt + voyants + carburateur)", cnt(APP_EL.innerHTML, /class="card"/g) === 6);
+  ok("mp: 7 cartes MARK-3 (6 métier + photos notice v15)", cnt(APP_EL.innerHTML, /class="card"/g) === 7);
   ok("mp: carte carburant", APP_EL.innerHTML.indexOf("Carburant") !== -1);
   ok("v9: accordéon Réglage carburateur rendu (mark3)", APP_EL.innerHTML.indexOf("Réglage carburateur (altitude)") !== -1);
   ok("v9: carb données — 3 altitudes (1¼ / 1 / ¾ tour)", D.motopompes[0].carb.altitudes.length === 3 && D.motopompes[0].carb.altitudes[0][1].indexOf("1¼ tour") !== -1 && D.motopompes[0].carb.altitudes[2][1].indexOf("¾ de tour") !== -1);
@@ -490,11 +519,11 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("v9: carb source WATERAX Rev. A", APP_EL.innerHTML.indexOf("WATERAX") !== -1 && D.motopompes[0].carb.source.indexOf("Rev. A") !== -1);
   ok("v9: carb uniquement mark3 (pas sur les 3 autres)", D.motopompes[1].carb === undefined && D.motopompes[2].carb === undefined && D.motopompes[3].carb === undefined);
   ok("v10: 3 photos du guide intégrées (data URI)", D.motopompes[0].carb.imgPompe.indexOf("data:image/jpeg;base64,") === 0 && D.motopompes[0].carb.imgVis.indexOf("data:image/jpeg;base64,") === 0 && D.motopompes[0].carb.imgApp.indexOf("data:image/jpeg;base64,") === 0);
-  ok("v10: photos rendues dans l'accordéon carburateur", cnt(APP_EL.innerHTML, /data:image\/jpeg;base64,/g) === 3);
+  ok("v10: 3 photos du carburateur rendues, indépendamment des photos notice v15", APP_EL.innerHTML.indexOf(D.motopompes[0].carb.imgPompe) !== -1 && APP_EL.innerHTML.indexOf(D.motopompes[0].carb.imgVis) !== -1 && APP_EL.innerHTML.indexOf(D.motopompes[0].carb.imgApp) !== -1);
   ok("v10: légendes photos (zhint)", APP_EL.innerHTML.indexOf("MARK-3 Watson Edition — touche la photo") !== -1 && APP_EL.innerHTML.indexOf("Repérage des vis H (ailettes) et L") !== -1 && APP_EL.innerHTML.indexOf("MyWATERAX Pump Dashboard (Watson Edition) — touche") !== -1);
   ok("v10: css .drawing img", index.indexOf(".drawing img") !== -1);
-  ok("v11: NOTICE_PHOTOS 3 docs (grue/tohatsu/fyrpak)", D.NOTICE_PHOTOS.grue.length === 8 && D.NOTICE_PHOTOS.tohatsu.length === 5 && D.NOTICE_PHOTOS.fyrpak.length === 8);
-  ok("v11: photos data URI (21 = 8+5+8)", (function () { var n = 0; ["grue", "tohatsu", "fyrpak"].forEach(function (k) { D.NOTICE_PHOTOS[k].forEach(function (p) { if (p.s.indexOf("data:image/jpeg;base64,") === 0) n++; }); }); return n; })() === 21);
+  ok("v11: socle NOTICE_PHOTOS préservé (grue/tohatsu/fyrpak)", D.NOTICE_PHOTOS.grue.length === 8 && D.NOTICE_PHOTOS.tohatsu.length === 5 && D.NOTICE_PHOTOS.fyrpak.length === 8);
+  ok("v11: 21 photos historiques préservées (8+5+8)", (function () { var n = 0; ["grue", "tohatsu", "fyrpak"].forEach(function (k) { D.NOTICE_PHOTOS[k].forEach(function (p) { if (p.s.indexOf("data:image/jpeg;base64,") === 0) n++; }); }); return n; })() === 21);
   ok("v11: légendes présentes", D.NOTICE_PHOTOS.grue[0].c.indexOf("Panneau") !== -1 && D.NOTICE_PHOTOS.tohatsu[0].c.indexOf("TOHATSU") !== -1 && D.NOTICE_PHOTOS.fyrpak[0].c.indexOf("FYR PAK") !== -1);
   A2.setTab("grue");
   ok("v11: grue — accordéon Photos de la fiche", APP_EL.innerHTML.indexOf("Photos de la fiche") !== -1);
@@ -506,8 +535,8 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   A2.setPump("fyrpak");
   ok("v11: fyrpak — 8 figures photos", cnt(APP_EL.innerHTML, /<figure class="ph">/g) === 8);
   A2.setPump("mark3");
-  ok("v11: mark3 sans photos notice (0 figure)", cnt(APP_EL.innerHTML, /<figure class="ph">/g) === 0);
-  ok("v11: mark3 toujours 6 cartes", cnt(APP_EL.innerHTML, /class="card"/g) === 6);
+  ok("v15: mark3 — 8 figures provisoires, n° 10 absent", cnt(APP_EL.innerHTML, /<figure class="ph">/g) === 8 && APP_EL.innerHTML.indexOf("10-efp500fl") === -1);
+  ok("v15: mark3 — 7 cartes (6 métier + photos)", cnt(APP_EL.innerHTML, /class="card"/g) === 7);
   ok("mp: carte caractéristiques", APP_EL.innerHTML.indexOf("Caractéristiques") !== -1);
   ok("mp: démarrage 0/8", APP_EL.innerHTML.indexOf("0/8") !== -1);
   ok("mp: arrêt 0/1", APP_EL.innerHTML.indexOf("0/1") !== -1);
@@ -608,7 +637,13 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   // ============================================================
   function lastClickFn(attr, val) {
     for (var i = listeners.clicks.length - 1; i >= 0; i--) {
-      if (listeners.clicks[i].attr === attr && listeners.clicks[i].val === val) return listeners.clicks[i].fn;
+      if (listeners.clicks[i].attr === attr && listeners.clicks[i].val === val && (!listeners.clicks[i].type || listeners.clicks[i].type === "click")) return listeners.clicks[i].fn;
+    }
+    return null;
+  }
+  function lastValueEvent(attr, val, type) {
+    for (var i = listeners.clicks.length - 1; i >= 0; i--) {
+      if (listeners.clicks[i].attr === attr && listeners.clicks[i].val === val && listeners.clicks[i].type === type) return listeners.clicks[i];
     }
     return null;
   }
@@ -689,11 +724,279 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   delete win.matchMedia;
 
   // ============================================================
+  // 16. V15 — DONNÉES OPÉRATIONNELLES ET PHOTOS
+  // ============================================================
+  delete lsStore["dih-return-v1"];
+  delete lsStore["dih-ops-ui-v1"];
+  eval(appSrc);
+  var V = win.__DIH_APP;
+  ok("v15 data: DIH_OPS et vignettes chargés", typeof DIH_OPS === "object" && typeof DIH_OPS_IMAGES === "object");
+  ok("v15 data: 3 engins / 22 sections / 197 lignes", DIH_OPS.stats.vehicles === 3 && DIH_OPS.stats.sections === 22 && DIH_OPS.stats.inventory_items === 197);
+  ok("v15 data: 195 quantités présentes / 2 absentes", DIH_OPS.stats.inventory_items_with_quantity === 195 && DIH_OPS.stats.inventory_items_missing_quantity === 2);
+  ok("v15 data: VRCG 65 lignes / 7 sections", DIH_OPS.vehicles[0].id === "vrcg" && DIH_OPS.vehicles[0].stats.items === 65 && DIH_OPS.vehicles[0].sections.length === 7);
+  ok("v15 data: VHR 12 lignes / 3 sections", DIH_OPS.vehicles[1].id === "vhr" && DIH_OPS.vehicles[1].stats.items === 12 && DIH_OPS.vehicles[1].sections.length === 3);
+  ok("v15 data: CM 120 lignes / 12 sections", DIH_OPS.vehicles[2].id === "cm" && DIH_OPS.vehicles[2].stats.items === 120 && DIH_OPS.vehicles[2].sections.length === 12);
+  ok("v15 data: source V5 et onglets exacts", DIH_OPS.meta.inventory_source.version === "V 5" && DIH_OPS.meta.inventory_source.version_cell === "O1" && eq(DIH_OPS.meta.inventory_source.sheets, ["VRCG DIH", "VHR DIH", "CM DIH"]));
+  ok("v15 data: 57 masses / 6 clés / aucun total calculé", DIH_OPS.stats.masses === 57 && DIH_OPS.stats.keys === 6 && DIH_OPS.stats.operational_totals_calculated === 0);
+  ok("v15 data: masses toutes numériques et en kg", DIH_OPS.masses.every(function (m) { return typeof m.mass_kg === "number" && isFinite(m.mass_kg) && m.unit === "kg"; }));
+  ok("v15 data: aucun poids de clé extrapolé", DIH_OPS.stats.keys_with_mass === 0 && DIH_OPS.keys.every(function (k) { return k.mass_kg === null && k.mass_status === "non renseigne"; }));
+  ok("v15 data: quantités absentes F24/J24 et K36/O36", DIH_OPS.quality.missing_quantities.length === 2 && DIH_OPS.quality.missing_quantities[0].cell === "F24" && DIH_OPS.quality.missing_quantities[0].quantity_cell === "J24" && DIH_OPS.quality.missing_quantities[1].cell === "K36" && DIH_OPS.quality.missing_quantities[1].quantity_cell === "O36");
+  ok("v15 data: réserve VHR/TPHR explicite", DIH_OPS.quality.naming_warnings.length === 1 && DIH_OPS.quality.naming_warnings[0].text.indexOf("TPHR-1-12") !== -1);
+  ok("v15 data: libellés répétés F23/K23/F38 conservés", DIH_OPS.quality.ambiguous_sections.length === 3 && eq(DIH_OPS.quality.ambiguous_sections[0].occurrences, ["F23", "K23", "F38"]));
+  ok("v15 data: 3 divergences du document complémentaire", DIH_OPS.quality.excluded_complementary_source.conflicts.length === 3 && DIH_OPS.quality.excluded_complementary_source.integrated === false && DIH_OPS.quality.excluded_complementary_source.rows === 33);
+  ok("v15 data: retour 6 groupes / 14 actions / 2 incidents", DIH_OPS.return_checklist.groups.length === 6 && DIH_OPS.return_checklist.stats.items === 14 && DIH_OPS.return_checklist.incident.items.length === 2);
+  ok("v15 data: 27 paragraphes source du retour", DIH_OPS.meta.return_source.paragraphs === 27);
+  ok("v15 data: espace insécable avant !!! préservée", DIH_OPS.return_checklist.headline.charCodeAt(DIH_OPS.return_checklist.headline.length - 4) === 160);
+  ok("v15 data: messages de fin exacts", DIH_OPS.return_checklist.footer[0] === "Reconditionnement OPS = SOS HELI prête à repartir." && DIH_OPS.return_checklist.footer[1] === "Laisse le matériel comme tu aimerais le retrouver.");
+
+  var photoDocs = Object.keys(D.NOTICE_PHOTOS).sort();
+  var photoTotal = 0, newPhotoNumbers = [], newPhotoURIs = {}, newProvisional = 0, newToConfirm = 0;
+  photoDocs.forEach(function (k) {
+    D.NOTICE_PHOTOS[k].forEach(function (p) {
+      photoTotal++;
+      if (k === "mark3" || k === "efp500") {
+        newPhotoNumbers.push(p.n);
+        newPhotoURIs[p.s] = true;
+        if (p.integration_decision === "retained_provisional") newProvisional++;
+        if (p.caption_status === "a_confirmer") newToConfirm++;
+      }
+    });
+  });
+  newPhotoNumbers.sort(function (a, b) { return a - b; });
+  ok("v15 photos: 5 documents NOTICE_PHOTOS", eq(photoDocs, ["efp500", "fyrpak", "grue", "mark3", "tohatsu"]));
+  ok("v15 photos: 35 photos au total (21 historiques + 14)", photoTotal === 35);
+  ok("v15 photos: MARK-3 n° 1–8", eq(D.NOTICE_PHOTOS.mark3.map(function (p) { return p.n; }), [1, 2, 3, 4, 5, 6, 7, 8]));
+  ok("v15 photos: EFP n° 9 puis 11–15", eq(D.NOTICE_PHOTOS.efp500.map(function (p) { return p.n; }), [9, 11, 12, 13, 14, 15]));
+  ok("v15 photos: 14 retenus provisoirement", newProvisional === 14 && eq(newPhotoNumbers, [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15]));
+  ok("v15 photos: 6 repères clairs / 8 légendes à confirmer", newToConfirm === 8 && newProvisional - newToConfirm === 6);
+  ok("v15 photos: 14 data URI distinctes", Object.keys(newPhotoURIs).length === 14 && Object.keys(newPhotoURIs).every(function (uri) { return uri.indexOf("data:image/jpeg;base64,") === 0; }));
+  ok("v15 photos: n° 10 absent des listes et du fichier source", newPhotoNumbers.indexOf(10) === -1 && opsSrc.indexOf("10-efp500fl.jpeg") === -1);
+  ok("v15 photos: lignes de data URI ≤ 8 000 caractères", opsSrc.split("\n").every(function (line) { return line.length <= 8000; }));
+  ok("v15 images: 3 vignettes d'engins distinctes", Object.keys(DIH_OPS_IMAGES).length === 3 && DIH_OPS_IMAGES.vrcg.data_uri !== DIH_OPS_IMAGES.vhr.data_uri && DIH_OPS_IMAGES.vhr.data_uri !== DIH_OPS_IMAGES.cm.data_uri);
+
+  // ============================================================
+  // 17. V15 — RETOUR D'INTERVENTION ET PERSISTANCE DÉDIÉE
+  // ============================================================
+  V.opsNavigate("ops-return");
+  V.resetReturn();
+  ok("v15 retour: route et navigation interne", V.APP.tab === "ops-return" && cnt(APP_EL.innerHTML, /data-ops-go="ops-/g) >= 4);
+  ok("v15 retour: tabbar toujours limitée à 7 onglets", cnt(APP_EL.innerHTML, /class="tab[ "]/g) === 7);
+  ok("v15 retour: 14 actions et 2 consignes incident", cnt(APP_EL.innerHTML, /data-return-item="/g) === 14 && APP_EL.innerHTML.indexOf("journal de bord de l'appui robotisé") !== -1 && APP_EL.innerHTML.indexOf("Compte rendu du chef de détachement") !== -1);
+  ok("v15 retour: progression initiale 0/14", V.opsReturnDone() === 0 && APP_EL.innerHTML.indexOf('aria-valuenow="0"') !== -1);
+  var checksBeforeReturn = lsStore["dih-checks-v1"];
+  var firstReturnId = DIH_OPS.return_checklist.groups[0].items[0].id;
+  V.toggleReturnItem(firstReturnId);
+  ok("v15 retour: une action cochée 1/14", V.opsReturnDone() === 1 && APP_EL.innerHTML.indexOf('aria-valuenow="1"') !== -1);
+  ok("v15 retour: stockage dih-return-v1 distinct", lsStore["dih-return-v1"].indexOf(firstReturnId) !== -1 && lsStore["dih-checks-v1"] === checksBeforeReturn);
+  eval(appSrc);
+  V = win.__DIH_APP;
+  ok("v15 retour: route restaurée au rechargement", V.APP.tab === "ops-return");
+  ok("v15 retour: action restaurée sans toucher aux checklists v13", V.opsReturnDone() === 1 && V.APP.returnChecks[firstReturnId] === true);
+  V.resetReturn();
+  ok("v15 retour: reset local 0/14", V.opsReturnDone() === 0 && JSON.parse(lsStore["dih-return-v1"]) && Object.keys(JSON.parse(lsStore["dih-return-v1"])).length === 0);
+  DIH_OPS.return_checklist.groups.forEach(function (group) {
+    group.items.forEach(function (item) { V.toggleReturnItem(item.id); });
+  });
+  ok("v15 retour: 14/14 → 100 %", V.opsReturnDone() === 14 && APP_EL.innerHTML.indexOf("100 %") !== -1 && APP_EL.innerHTML.indexOf('aria-valuenow="14"') !== -1);
+  ok("v15 retour: message SOS HELI prête à repartir", APP_EL.innerHTML.indexOf("Reconditionnement OPS = SOS HELI prête à repartir.") !== -1);
+  V.resetReturn();
+
+  // ============================================================
+  // 18. V15 — INVENTAIRES, RECHERCHE, FILTRES ET RÉSERVES
+  // ============================================================
+  V.opsGoInventory("vrcg", "");
+  ok("v15 inventaire: VRCG 65 résultats / 7 sections", APP_EL.innerHTML.indexOf("65 résultats") !== -1 && cnt(APP_EL.innerHTML, /data-ops-section="/g) === 7);
+  ok("v15 inventaire: 3 engins et photo zoomable", cnt(APP_EL.innerHTML, /data-ops-vehicle="/g) === 3 && cnt(APP_EL.innerHTML, /data-ops-zoom="/g) === 1);
+  V.opsGoInventory("vrcg", "pochette chef de groupe");
+  ok("v15 inventaire: recherche sans casse ni accents", APP_EL.innerHTML.indexOf("1 résultat") !== -1 && APP_EL.innerHTML.indexOf("Pochette chef de groupe DIH") !== -1);
+  ok("v15 inventaire: quantité F24 absente affichée À vérifier", APP_EL.innerHTML.indexOf("Source F24") !== -1 && APP_EL.innerHTML.indexOf("qté J24") !== -1 && APP_EL.innerHTML.indexOf("À vérifier") !== -1);
+  V.opsGoInventory("cm", "cales de bois");
+  ok("v15 inventaire: CM K36/O36 conservé sans invention", APP_EL.innerHTML.indexOf("1 résultat") !== -1 && APP_EL.innerHTML.indexOf("Cales de bois") !== -1 && APP_EL.innerHTML.indexOf("Source K36") !== -1 && APP_EL.innerHTML.indexOf("qté O36") !== -1 && APP_EL.innerHTML.indexOf("À vérifier") !== -1);
+  V.opsGoInventory("vrcg", "");
+  var firstSection = DIH_OPS.vehicles[0].sections[0];
+  V.APP.ops.inventorySection = firstSection.id;
+  V.render();
+  ok("v15 inventaire: filtre section unique", cnt(APP_EL.innerHTML, /data-ops-section="/g) === 1 && APP_EL.innerHTML.indexOf(String(firstSection.items.length) + " résultat") !== -1);
+  V.opsResetInventoryFilters();
+  ok("v15 inventaire: reset filtres → 65 résultats", APP_EL.innerHTML.indexOf("65 résultats") !== -1 && V.APP.ops.inventorySection === "all" && V.APP.ops.inventoryQuery === "");
+  V.opsGoInventory("vrcg", "zzz-introuvable");
+  ok("v15 inventaire: état aucun résultat exploitable", APP_EL.innerHTML.indexOf("Aucun résultat") !== -1 && APP_EL.innerHTML.indexOf("Tout afficher") !== -1);
+  V.opsGoInventory("vhr", "");
+  ok("v15 inventaire: VHR 12 résultats / 3 sections", APP_EL.innerHTML.indexOf("12 résultats") !== -1 && cnt(APP_EL.innerHTML, /data-ops-section="/g) === 3);
+  ok("v15 inventaire: réserve TPHR-1-12 visible", APP_EL.innerHTML.indexOf("TPHR-1-12") !== -1 && APP_EL.innerHTML.indexOf("VHR / TPHR") !== -1);
+  var zoomVhr = lastClickFn("data-ops-zoom", "vhr");
+  ok("v15 inventaire: handler zoom photo présent", typeof zoomVhr === "function");
+  if (zoomVhr) zoomVhr();
+  ok("v15 inventaire: zoom photo ouvert puis refermable", V.zoomState().open === true);
+  V.closeZoom();
+
+  // ============================================================
+  // 19. V15 — MASSES, CLÉS ET POINTS À VÉRIFIER
+  // ============================================================
+  V.opsGoMasses("masses");
+  ok("v15 masses: 57 lignes affichées", cnt(APP_EL.innerHTML, /<li>/g) === 57 && APP_EL.innerHTML.indexOf("57 masses") !== -1);
+  V.APP.ops.massQuery = "TUYAU 70/40 m";
+  V.render();
+  ok("v15 masses: recherche unitaire exacte", V.opsFilteredMasses(DIH_OPS).length === 1 && V.opsFilteredMasses(DIH_OPS)[0].mass_kg === 23.5);
+  V.APP.ops.massQuery = "";
+  V.APP.ops.massFamily = "Tuyaux";
+  V.APP.ops.massSort = "designation";
+  ok("v15 masses: filtre famille Tuyaux = 5", V.opsFilteredMasses(DIH_OPS).length === 5 && V.opsFilteredMasses(DIH_OPS).every(function (m) { return m.family === "Tuyaux"; }));
+  V.APP.ops.massFamily = "all";
+  V.APP.ops.massSort = "mass-asc";
+  var sortedMasses = V.opsFilteredMasses(DIH_OPS);
+  ok("v15 masses: tri croissant sans modifier les sources", sortedMasses.length === 57 && sortedMasses.every(function (m, i) { return i === 0 || sortedMasses[i - 1].mass_kg <= m.mass_kg; }));
+  V.opsResetMassFilters();
+  ok("v15 masses: reset recherche/famille → 57", V.opsFilteredMasses(DIH_OPS).length === 57 && V.APP.ops.massQuery === "" && V.APP.ops.massFamily === "all");
+  V.opsGoMasses("keys");
+  ok("v15 clés: 6 cartes et aucun poids inventé", cnt(APP_EL.innerHTML, /class="card ops-key"/g) === 6 && cnt(APP_EL.innerHTML, /class="ops-key-foot"/g) === 6 && APP_EL.innerHTML.indexOf("Non renseigné") !== -1);
+  var keyLinkValue = DIH_OPS.keys[0].vehicle_id + "|" + DIH_OPS.keys[0].designation;
+  var keyLink = lastClickFn("data-ops-item", keyLinkValue);
+  ok("v15 clés: lien vers inventaire présent", typeof keyLink === "function");
+  if (keyLink) keyLink();
+  ok("v15 clés: lien ouvre la bonne recherche inventaire", V.APP.tab === "ops-inventory" && V.APP.ops.vehicle === DIH_OPS.keys[0].vehicle_id && V.APP.ops.inventoryQuery === DIH_OPS.keys[0].designation);
+  V.opsNavigate("ops-quality");
+  ok("v15 réserves: 2 quantités absentes et 3 conflits", cnt(APP_EL.innerHTML, /data-ops-item="/g) === 2 && cnt(APP_EL.innerHTML, /class="ops-conflict"/g) === 3);
+  ok("v15 réserves: source complémentaire non fusionnée", APP_EL.innerHTML.indexOf("Source complémentaire non fusionnée") !== -1 && APP_EL.innerHTML.indexOf("33 couples") !== -1);
+  ok("v15 réserves: divergences CROCHET / MANILLE / SLING", APP_EL.innerHTML.indexOf("CROCHET / CROCHET") !== -1 && APP_EL.innerHTML.indexOf("MANILLE / MANILLES") !== -1 && APP_EL.innerHTML.indexOf("SLING / FILET sling") !== -1);
+  ok("v15 réserves: 14 photos / 8 légendes / n° 10 exclu", APP_EL.innerHTML.indexOf("14 visuels retenus provisoirement") !== -1 && APP_EL.innerHTML.indexOf("8 légendes") !== -1 && APP_EL.innerHTML.indexOf("n° 10 exclu") !== -1);
+  ok("v15 réserves: aucun total opérationnel calculé", DIH_OPS.stats.operational_totals_calculated === 0 && APP_EL.innerHTML.indexOf("Totaux opérationnels calculés : 0") !== -1);
+
+  // Persistance des préférences ops dans une clé séparée.
+  V.APP.ops.massQuery = "TUYAU";
+  V.APP.ops.massFamily = "Tuyaux";
+  V.APP.ops.massSort = "mass-desc";
+  V.opsGoMasses("keys");
+  eval(appSrc);
+  V = win.__DIH_APP;
+  ok("v15 persistance: route ops-masses restaurée", V.APP.tab === "ops-masses");
+  ok("v15 persistance: onglet clés et filtres restaurés", V.APP.ops.massTab === "keys" && V.APP.ops.massQuery === "TUYAU" && V.APP.ops.massFamily === "Tuyaux" && V.APP.ops.massSort === "mass-desc");
+  ok("v15 persistance: dih-ops-ui-v1 séparé de dih-ui-v1", lsStore["dih-ops-ui-v1"].indexOf("massSort") !== -1 && lsStore["dih-ui-v1"].indexOf("massSort") === -1);
+  V.opsResetMassFilters();
+
+  // ============================================================
+  // 20. V15 — PHOTOS RENDUES ET INDEX D'ACCORDÉONS
+  // ============================================================
+  V.setTab("motopompes");
+  V.setPump("mark3");
+  ok("v15 rendu: MARK-3 8 figures / 4 réserves de légende", cnt(APP_EL.innerHTML, /<figure class="ph">/g) === 8 && cnt(APP_EL.innerHTML, /class="photo-status"/g) === 4);
+  ok("v15 rendu: avertissement provisoire et exclusion n° 10", APP_EL.innerHTML.indexOf("Intégration provisoire acceptée") !== -1 && APP_EL.innerHTML.indexOf("raccord d’eau EFP n° 10 est exclu") !== -1 && APP_EL.innerHTML.indexOf('data-photo-n="10"') === -1);
+  V.setPump("efp500");
+  ok("v15 rendu: EFP 6 figures / 4 réserves de légende", cnt(APP_EL.innerHTML, /<figure class="ph">/g) === 6 && cnt(APP_EL.innerHTML, /class="photo-status"/g) === 4);
+  ok("v15 rendu: EFP n° 9 et 11–15, jamais n° 10", APP_EL.innerHTML.indexOf('data-photo-n="9"') !== -1 && APP_EL.innerHTML.indexOf('data-photo-n="15"') !== -1 && APP_EL.innerHTML.indexOf('data-photo-n="10"') === -1);
+  var markIndexes = V.pumpAccordionIndexes(D.motopompes[0]);
+  ok("v15 accordéons: photos MARK-3 en dernier, count 7", markIndexes.count === 7 && markIndexes.photos === 6 && markIndexes.photos === markIndexes.count - 1);
+  V.setPump("mark3");
+  V.APP.ui.open["mp-mark3"] = [];
+  V.toggleCheck("mp-mark3", 0, 0);
+  ok("v15 accordéons: cochage démarrage ouvre le bon index calculé", V.APP.ui.open["mp-mark3"].indexOf(markIndexes.start) !== -1 && V.APP.ui.open["mp-mark3"].indexOf(markIndexes.photos) === -1);
+  V.APP.ui.open["mp-mark3"] = [];
+  V.toggleCheck("mp-mark3", 1, 0);
+  ok("v15 accordéons: cochage arrêt ouvre stop, plus d'index 2/3 en dur", V.APP.ui.open["mp-mark3"].indexOf(markIndexes.stop) !== -1 && V.APP.ui.open["mp-mark3"].indexOf(markIndexes.start) === -1);
+  V.resetChecks("mp-mark3", 0);
+  V.resetChecks("mp-mark3", 1);
+
+  // ============================================================
+  // 20b. V15 — ÉVÉNEMENTS DOM RÉELS (clics, input et change)
+  // ============================================================
+  V.opsNavigate("accueil");
+  var returnCard = lastClickFn("data-ops-go", "ops-return");
+  ok("v15 DOM: carte Retour d'intervention câblée", typeof returnCard === "function");
+  if (returnCard) returnCard();
+  ok("v15 DOM: carte ouvre la route retour", V.APP.tab === "ops-return");
+  V.resetReturn();
+  var returnClick = lastClickFn("data-return-item", firstReturnId);
+  if (returnClick) returnClick();
+  ok("v15 DOM: case retour cliquable et persistée", V.opsReturnDone() === 1 && V.APP.returnChecks[firstReturnId] === true);
+  var returnReset = lastClickFn("data-return-reset", "1");
+  if (returnReset) returnReset();
+  ok("v15 DOM: bouton reset retour câblé", V.opsReturnDone() === 0);
+
+  V.opsGoInventory("vrcg", "");
+  var cmVehicleTab = lastClickFn("data-ops-vehicle", "cm");
+  if (cmVehicleTab) cmVehicleTab();
+  ok("v15 DOM: onglet engin CM câblé", V.APP.ops.vehicle === "cm" && APP_EL.innerHTML.indexOf("120 résultats") !== -1);
+  var inventoryInput = lastValueEvent("data-ops-search", "inventory", "input");
+  ok("v15 DOM: handler input recherche inventaire présent", inventoryInput !== null);
+  if (inventoryInput) { inventoryInput.el.value = "cales de bois"; inventoryInput.fn(); }
+  ok("v15 DOM: saisie filtrer le CM en direct", V.APP.ops.inventoryQuery === "cales de bois" && APP_EL.innerHTML.indexOf("1 résultat") !== -1 && APP_EL.innerHTML.indexOf("Cales de bois") !== -1);
+  V.opsResetInventoryFilters();
+  var cmFirstSection = DIH_OPS.vehicles[2].sections[0];
+  var inventorySelect = lastValueEvent("data-ops-select", "inventorySection", "change");
+  ok("v15 DOM: handler change section présent", inventorySelect !== null);
+  if (inventorySelect) { inventorySelect.el.value = cmFirstSection.id; inventorySelect.fn(); }
+  ok("v15 DOM: select section applique le filtre", V.APP.ops.inventorySection === cmFirstSection.id && cnt(APP_EL.innerHTML, /data-ops-section="/g) === 1);
+  V.opsResetInventoryFilters();
+
+  V.opsGoMasses("masses");
+  var massInput = lastValueEvent("data-ops-search", "mass", "input");
+  ok("v15 DOM: handler input recherche masse présent", massInput !== null);
+  if (massInput) { massInput.el.value = "TUYAU 70/40 m"; massInput.fn(); }
+  ok("v15 DOM: saisie masse filtrée en direct", V.APP.ops.massQuery === "TUYAU 70/40 m" && V.opsFilteredMasses(DIH_OPS).length === 1);
+  V.opsResetMassFilters();
+  var familySelect = lastValueEvent("data-ops-select", "massFamily", "change");
+  if (familySelect) { familySelect.el.value = "Tuyaux"; familySelect.fn(); }
+  ok("v15 DOM: select famille applique 5 tuyaux", V.APP.ops.massFamily === "Tuyaux" && V.opsFilteredMasses(DIH_OPS).length === 5);
+  var sortSelect = lastValueEvent("data-ops-select", "massSort", "change");
+  if (sortSelect) { sortSelect.el.value = "mass-asc"; sortSelect.fn(); }
+  var domSortedMasses = V.opsFilteredMasses(DIH_OPS);
+  ok("v15 DOM: select tri applique l'ordre croissant", V.APP.ops.massSort === "mass-asc" && domSortedMasses.every(function (m, i) { return i === 0 || domSortedMasses[i - 1].mass_kg <= m.mass_kg; }));
+  var keysTabClick = lastClickFn("data-mass-tab", "keys");
+  if (keysTabClick) keysTabClick();
+  ok("v15 DOM: onglet Clés câblé", V.APP.ops.massTab === "keys" && cnt(APP_EL.innerHTML, /class="card ops-key"/g) === 6);
+
+  // ============================================================
+  // 21. V15 — UX MOBILE, THÈMES ET VERSION
+  // ============================================================
+  ok("v15 ux: cartes et navigation interne stylées", index.indexOf(".ops-card-grid") !== -1 && index.indexOf(".ops-nav") !== -1 && index.indexOf(".ops-check") !== -1);
+  ok("v15 ux: breakpoint petits écrans ≤ 360 px", index.indexOf("@media (max-width: 23rem)") !== -1 && index.indexOf("grid-template-columns: repeat(2, minmax(0, 1fr))") !== -1);
+  ok("v15 ux: cibles de saisie tactiles", index.indexOf(".ops-search input") !== -1 && index.indexOf("min-height: 2.75rem") !== -1 && index.indexOf(".ops-filters select") !== -1);
+  ok("v15 ux: libellés sr-only et zoom image", index.indexOf(".sr-only") !== -1 && index.indexOf(".zoominner img") !== -1);
+  ok("v15 ux: déclinaisons clair/sombre des nouvelles vues", index.indexOf('html[data-theme="light"] .ops-card') !== -1 && index.indexOf('html[data-theme="light"] .ops-check') !== -1);
+  ok("v15 ux: meta description enrichie", index.indexOf('name="description" content="DIH Formation &amp; Inter v15') !== -1 || index.indexOf('name="description" content="DIH Formation & Inter v15') !== -1);
+  ok("v15 version: badge, cache et manifeste synchronisés", index.indexOf('var FB_VERSION = "v15"') !== -1 && sw.indexOf("formation-dih-v15") !== -1 && version.version === "v15" && manifest.description.indexOf("v15") !== -1);
+
+  // ============================================================
+  // 22. V15 — DESIGN COLORÉ, HIÉRARCHIE ET CONFORMITÉ DE LA DEMANDE
+  // ============================================================
+  V.opsNavigate("accueil");
+  ok("v15 accueil: hero coloré et illustration SVG interne", APP_EL.innerHTML.indexOf('class="hero home-hero"') !== -1 && APP_EL.innerHTML.indexOf('class="hero-art"') !== -1 && APP_EL.innerHTML.indexOf('id="v15HeroBody"') !== -1 && APP_EL.innerHTML.indexOf("SOS HELI") !== -1);
+  ok("v15 accueil: repères hors ligne et 7 accès", APP_EL.innerHTML.indexOf("💾 Hors ligne") !== -1 && APP_EL.innerHTML.indexOf("🧭 7 accès") !== -1);
+  ok("v15 accueil: deux sections principales explicites", cnt(APP_EL.innerHTML, /class="section-heading"/g) === 2 && APP_EL.innerHTML.indexOf("ACCÈS RAPIDES") !== -1 && APP_EL.innerHTML.indexOf("MA PROGRESSION") !== -1);
+  var quickPos = APP_EL.innerHTML.indexOf('class="quickgrid home-quickgrid"');
+  var opsPos = APP_EL.innerHTML.indexOf('class="ops-home"');
+  var progressPos = APP_EL.innerHTML.indexOf("MA PROGRESSION");
+  ok("v15 accueil: actions puis opérations puis progression", quickPos !== -1 && opsPos !== -1 && progressPos !== -1 && quickPos < opsPos && opsPos < progressPos);
+  ok("v15 accueil: 5 raccourcis avec 5 tons distincts", cnt(APP_EL.innerHTML, /class="quick" data-tone="/g) === 5 && ["blue", "violet", "red", "green", "orange"].every(function (tone) { return APP_EL.innerHTML.indexOf('class="quick" data-tone="' + tone + '"') !== -1; }));
+  ok("v15 accueil: objectifs et parcours conservés dans un details natif", APP_EL.innerHTML.indexOf('<details class="card home-details">') !== -1 && APP_EL.innerHTML.indexOf("<summary>") !== -1 && APP_EL.innerHTML.indexOf("Objectifs de la formation") !== -1 && APP_EL.innerHTML.indexOf("Le parcours") !== -1 && APP_EL.innerHTML.indexOf('<details class="card home-details" open') === -1);
+  ok("v15 navigation: toujours 7 onglets, tous avec un ton", cnt(APP_EL.innerHTML, /class="tab[ "]/g) === 7 && cnt(APP_EL.innerHTML, /class="tab[^"]*"[^>]*data-tone="/g) === 7);
+  ok("v15 navigation: libellé accessible et onglet actif conservé", APP_EL.innerHTML.indexOf('class="tabbar" aria-label="Navigation principale"') !== -1 && APP_EL.innerHTML.indexOf('class="tab active" data-tab="accueil" aria-current="page"') !== -1);
+  ok("v15 conformité: aucun texte BHT hors charges binaires des images", withoutImages(index).toLowerCase().indexOf("bht") === -1 && withoutImages(APP_EL.innerHTML).toLowerCase().indexOf("bht") === -1);
+  ok("v15 conformité: aucun runtime React ou OpenUI", index.indexOf("ReactDOM") === -1 && index.indexOf("data-react") === -1 && index.indexOf("openui") === -1);
+  ok("v15 design: palette cyan/blue/orange et dégradés présents", index.indexOf("--cyan: #22d3ee") !== -1 && index.indexOf("--orange: #fb923c") !== -1 && index.indexOf("linear-gradient(135deg, #083b5c") !== -1);
+  ok("v15 design: topbar et badge aux couleurs v15", index.indexOf('content: "BMPM · SOS HELI"') !== -1 && index.indexOf('content="#070d1f"') !== -1 && manifest.theme_color === "#070d1f" && manifest.background_color === "#070d1f");
+  var accentRed = (V.setTab("intervention"), APP_EL.innerHTML.indexOf("headband accent-red") !== -1);
+  var accentGreen = (V.opsNavigate("ops-return"), APP_EL.innerHTML.indexOf("headband accent-emerald") !== -1);
+  var accentSky = (V.opsNavigate("ops-inventory"), APP_EL.innerHTML.indexOf("headband accent-sky") !== -1);
+  var accentAmber = (V.opsNavigate("ops-masses"), APP_EL.innerHTML.indexOf("headband accent-amber") !== -1);
+  var accentOrange = (V.opsNavigate("ops-quality"), APP_EL.innerHTML.indexOf("headband accent-orange") !== -1);
+  ok("v15 design: chaque famille d'écran garde son repère coloré", accentRed && accentGreen && accentSky && accentAmber && accentOrange);
+  ok("v15 thèmes: surcharges clair pour topbar, cartes et navigation", index.indexOf('html[data-theme="light"] .topbar') !== -1 && index.indexOf('html[data-theme="light"] .ops-card.red') !== -1 && index.indexOf('html[data-theme="light"] .tab.active') !== -1);
+  ok("v15 responsive: breakpoints 30rem/23rem et raccourcis sur une colonne", index.indexOf("@media (max-width: 30rem)") !== -1 && index.indexOf("@media (max-width: 23rem)") !== -1 && index.indexOf(".home-quickgrid { grid-template-columns: 1fr;") !== -1);
+  ok("v15 accessibilité: réduction de mouvement et cibles tactiles", index.indexOf("@media (prefers-reduced-motion: reduce)") !== -1 && index.indexOf("transition: none !important") !== -1 && index.indexOf("min-height: 3.65rem") !== -1 && index.indexOf("min-height: 5.4rem") !== -1);
+  ok("v15 technique: lignes bornées et 4 scripts conservés", index.split("\n").every(function (line) { return line.length <= 8018; }) && cnt(index, /<script>/g) === 4 && cnt(index, /<\/script>/g) === 4);
+  ok("v15 persistance: clés de stockage historiques inchangées", index.indexOf('var LS_CHECKS = "dih-checks-v1"') !== -1 && index.indexOf('var LS_QUIZ = "dih-quiz-v1"') !== -1 && index.indexOf('var LS_UI = "dih-ui-v1"') !== -1 && index.indexOf('var LS_THEME = "dih-theme-v1"') !== -1 && index.indexOf('var LS_RETURN = "dih-return-v1"') !== -1 && index.indexOf('var LS_OPS_UI = "dih-ops-ui-v1"') !== -1);
+  ok("v15 métier: compteurs sources toujours visibles sur l'accueil", (V.opsNavigate("accueil"), APP_EL.innerHTML.indexOf("197 lignes · 3 engins") !== -1 && APP_EL.innerHTML.indexOf("57 masses · 6 clés") !== -1 && DIH_OPS.stats.inventory_items === 197 && DIH_OPS.stats.masses === 57 && DIH_OPS.stats.keys === 6));
+
+  // ============================================================
   // RAPPORT
   // ============================================================
-  var RESULT = { pass: PASS, fail: FAIL, total: PASS + FAIL, failures: FAILURES };
+  var RESULT = { version: "v15", pass: PASS, fail: FAIL, total: PASS + FAIL, failures: FAILURES };
   globalThis.__FDIH_TEST_RESULT = RESULT;
   if (typeof window !== "undefined") window.__FDIH_TEST_RESULT = RESULT;
+  if (fs && typeof process !== "undefined" && process && process.env && process.env.DIH_TEST_REPORT) {
+    fs.writeFileSync(process.env.DIH_TEST_REPORT, JSON.stringify(RESULT, null, 2) + "\n", "utf8");
+  }
   console.log("");
   console.log("=== FORMATION DIH — " + PASS + "/" + (PASS + FAIL) + " tests OK ===");
   if (FAIL > 0) {
