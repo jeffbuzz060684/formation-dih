@@ -7,11 +7,21 @@
 <meta name="description" content="DIH Formation & Inter — Détachement d'Intervention Héliporté BMPM/SOS HELI : formation équipier et chef d'équipe, et aide-mémoire intervention (fiche réflexe N°1, grue CM, démarrage des 4 motopompes, signes STANAG). Thème clair/sombre.">
 <meta name="theme-color" content="#0f172a">
 <script>
-try { var t = localStorage.getItem("dih-theme-v1"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+try {
+  var t = localStorage.getItem("dih-theme-v1");
+  if (t !== "light" && t !== "dark") {
+    t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+  }
+  document.documentElement.setAttribute("data-theme", t);
+} catch (e) {}
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DIH F&I">
 <style>
 :root {
   color-scheme: dark;
@@ -123,7 +133,7 @@ tr.odd td { background: rgba(15,23,42,0.5); }
 .hb-emoji { font-size: 2.2rem; line-height: 1; }
 .headband h2 { margin: 0; font-size: 1.25rem; font-weight: 800; color: #ffffff; }
 .headband p { margin: 0.15rem 0 0; font-size: 0.9rem; color: #cbd5e1; }
-.src { font-size: 0.72rem; color: #64748b; padding: 0 0.25rem; }
+.src { font-size: 0.72rem; color: #94a3b8; padding: 0 0.25rem; }
 .hero {
   border-radius: var(--radius); border: 1px solid rgba(251,191,36,0.5);
   background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(56,189,248,0.14));
@@ -311,6 +321,7 @@ html[data-theme="light"] .spec .v { color: #0f172a; }
 html[data-theme="light"] .mpitem { background: #f1f5f9; }
 html[data-theme="light"] .mpitem .v { color: #0f172a; }
 html[data-theme="light"] .link-btn { border-color: rgba(180,83,9,0.55); background: rgba(180,83,9,0.08); color: #b45309; }
+html[data-theme="light"] .src { color: #64748b; }
 </style>
 </head>
 <body>
@@ -1659,17 +1670,20 @@ D.NOTICE_PHOTOS = {
 };
 </script>
 <script>
-// DIH — Formation & Inter — application vanilla (PWA) — v12
+// DIH — Formation & Inter — application vanilla (PWA) — v13
+// v13 : correctifs (scroll remis à zéro au changement d'onglet/pompe, accordéon
+// « Tout ouvrir » qui compte les photos, metas iOS, thème système au 1er lancement,
+// accessibilité aria-expanded/aria-current/clavier sur les schémas, contraste .src).
 // v12 : renommage (formation + intervention), thème clair/sombre commutable,
 // onglet Intervention dédié (démarrage motopompes, carburants, signes STANAG).
-// Réutilise D, SVGS, SIGNES du cœur (web-v12-core.js, contenu verrouillé)
+// Réutilise D, SVGS, SIGNES du cœur (web-v13-core.js, contenu verrouillé)
 (function () {
   "use strict";
   var LS_CHECKS = "dih-checks-v1";
   var LS_QUIZ = "dih-quiz-v1";
   var LS_UI = "dih-ui-v1";
   var LS_THEME = "dih-theme-v1";
-  var FB_VERSION = "v12";
+  var FB_VERSION = "v13";
 
   function loadLS(key, fb) {
     try {
@@ -1685,11 +1699,23 @@ D.NOTICE_PHOTOS = {
     } catch (e) {}
   }
 
+  // v13 : thème système au premier lancement, choix manuel prioritaire ensuite.
+  function systemTheme() {
+    try {
+      if (typeof window !== "undefined" && window && typeof window.matchMedia === "function") {
+        return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+    } catch (e) {}
+    return "dark";
+  }
   function loadTheme() {
     try {
-      if (typeof localStorage === "undefined" || localStorage === null) return "dark";
-      return localStorage.getItem(LS_THEME) === "light" ? "light" : "dark";
-    } catch (e) { return "dark"; }
+      if (typeof localStorage !== "undefined" && localStorage !== null) {
+        var t = localStorage.getItem(LS_THEME);
+        if (t === "light" || t === "dark") return t;
+      }
+    } catch (e) {}
+    return systemTheme();
   }
 
   var APP = {
@@ -1769,7 +1795,7 @@ D.NOTICE_PHOTOS = {
 
   function accCard(tk, idx, head, body) {
     var open = openList(tk).indexOf(idx) !== -1;
-    return '<div class="card"><button type="button" class="acchead' + (open ? " open" : "") + '" data-acc="' + tk + "|" + idx + '">' + head + '<span class="chev">▾</span></button><div class="accbody' + (open ? " open" : "") + '">' + body + '</div></div>';
+    return '<div class="card"><button type="button" class="acchead' + (open ? " open" : "") + '" data-acc="' + tk + "|" + idx + '" aria-expanded="' + (open ? "true" : "false") + '">' + head + '<span class="chev">▾</span></button><div class="accbody' + (open ? " open" : "") + '">' + body + '</div></div>';
   }
   function accHead(icon, title, meta) {
     return '<span class="st"><span>' + icon + '</span> ' + esc(title) + '</span>' + (meta || "");
@@ -1822,11 +1848,11 @@ D.NOTICE_PHOTOS = {
   function renderSection(sec) {
     var h = "";
     if (sec.intro) h += '<p class="intro">' + sec.intro + '</p>';
-    if (sec.svg && SVGS[sec.svg]) h += '<div class="drawing" title="Toucher pour agrandir">' + SVGS[sec.svg]() + '</div><div class="zhint">👆 Touche le dessin pour l\'agrandir</div>';
+    if (sec.svg && SVGS[sec.svg]) h += '<div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir le schéma">' + SVGS[sec.svg]() + '</div><div class="zhint">👆 Touche le dessin pour l\'agrandir</div>';
     if (sec.blocks) {
       for (var i = 0; i < sec.blocks.length; i++) {
         var b = sec.blocks[i];
-        if (b.svg && SVGS[b.svg]) h += '<div class="drawing" title="Toucher pour agrandir">' + SVGS[b.svg]() + '</div><div class="zhint">👆 Touche le dessin pour l\'agrandir</div>';
+        if (b.svg && SVGS[b.svg]) h += '<div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir le schéma">' + SVGS[b.svg]() + '</div><div class="zhint">👆 Touche le dessin pour l\'agrandir</div>';
         h += renderBlock(b);
       }
     }
@@ -1967,7 +1993,7 @@ D.NOTICE_PHOTOS = {
   function renderModule(mod) {
     var tk = mod.id;
     var h = renderHead(mod);
-    h += renderToolbar(tk, mod.sections.length + 1);
+    h += renderToolbar(tk, accordionCount(tk));
     for (var i = 0; i < mod.sections.length; i++) {
       var sec = mod.sections[i];
       h += accCard(tk, i, accHead(sec.icon, sec.title), renderSection(sec));
@@ -2002,7 +2028,7 @@ D.NOTICE_PHOTOS = {
     var tk = doc.id;
     var h = renderHead(doc);
     h += renderOverview(doc);
-    h += renderToolbar(tk, doc.phases.length + 1 + (doc.obs ? 1 : 0));
+    h += renderToolbar(tk, accordionCount(tk));
     for (var i = 0; i < doc.phases.length; i++) {
       var ph = doc.phases[i];
       var inner = "";
@@ -2042,7 +2068,7 @@ D.NOTICE_PHOTOS = {
   // ------------------------------------------------------------------
   function fmt(n) { return String(n).replace(/(\d)(?=(\d{3})+$)/g, "$1 "); }
 
-  function setPump(id) { APP.pump = id; render(); }
+  function setPump(id) { APP.pump = id; render(); scrollTop(); }
 
   function renderMotopompes() {
     var h = '<nav class="subtabs">';
@@ -2064,7 +2090,7 @@ D.NOTICE_PHOTOS = {
     var n = 0;
     var h = renderHead({ name: p.name, subtitle: p.subtitle, emoji: p.emoji, accent: p.accent });
     h += accCard(tk, n++, accHead("⛽", "Carburant"), '<div class="note key">🔑 ' + esc(p.fuelNote) + '</div>');
-    h += '<div class="drawing" title="Toucher pour agrandir">' + SVGS[p.svg]() + '</div><div class="zhint">👆 Touche le dessin pour l\'agrandir</div>';
+    h += '<div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir le schéma">' + SVGS[p.svg]() + '</div><div class="zhint">👆 Touche le dessin pour l\'agrandir</div>';
     var specsInner = '<div class="specs">';
     for (var i = 0; i < p.specs.length; i++) {
       specsInner += '<div class="spec"><span class="k">' + esc(p.specs[i][0]) + '</span><span class="v">' + esc(p.specs[i][1]) + '</span></div>';
@@ -2111,7 +2137,7 @@ D.NOTICE_PHOTOS = {
   function renderNoticePhotos(list) {
     var h = "";
     for (var i = 0; i < list.length; i++) {
-      h += '<figure class="ph"><div class="drawing" title="Toucher pour agrandir"><img src="' + list[i].s + '" alt="' + esc(list[i].c) + '"></div><figcaption class="zhint">' + esc(list[i].c) + '</figcaption></figure>';
+      h += '<figure class="ph"><div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir la photo"><img src="' + list[i].s + '" alt="' + esc(list[i].c) + '"></div><figcaption class="zhint">' + esc(list[i].c) + '</figcaption></figure>';
     }
     return h;
   }
@@ -2119,14 +2145,14 @@ D.NOTICE_PHOTOS = {
   // Réglage carburateur MARK-3 (guide terrain WATERAX Rev. A) — v9
   function renderCarb(c) {
     var h = '<p class="intro">' + esc(c.concerne) + '</p>';
-    if (c.imgPompe) h += '<div class="drawing" title="Toucher pour agrandir"><img src="' + c.imgPompe + '" alt="MARK-3 WATERAX"></div><div class="zhint">👆 MARK-3 Watson Edition — touche la photo pour l\'agrandir</div>';
+    if (c.imgPompe) h += '<div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir la photo"><img src="' + c.imgPompe + '" alt="MARK-3 WATERAX"></div><div class="zhint">👆 MARK-3 Watson Edition — touche la photo pour l\'agrandir</div>';
     h += '<h3 class="qq">✅ Avant de régler</h3><ul class="bl">';
     for (var a = 0; a < c.avant.length; a++) h += '<li><span class="li-txt">' + esc(c.avant[a]) + '</span></li>';
     h += '</ul>';
     h += '<h3 class="qq">🔩 Les deux vis</h3><div class="specs">';
     for (var v = 0; v < c.vis.length; v++) h += '<div class="spec"><span class="k">' + esc(c.vis[v][0]) + '</span><span class="v">' + esc(c.vis[v][1]) + '</span></div>';
     h += '</div>';
-    if (c.imgVis) h += '<div class="drawing" title="Toucher pour agrandir"><img src="' + c.imgVis + '" alt="Vis H et vis L du carburateur MARK-3"></div><div class="zhint">👆 Repérage des vis H (ailettes) et L — touche pour agrandir</div>';
+    if (c.imgVis) h += '<div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir la photo"><img src="' + c.imgVis + '" alt="Vis H et vis L du carburateur MARK-3"></div><div class="zhint">👆 Repérage des vis H (ailettes) et L — touche pour agrandir</div>';
     h += '<h3 class="qq">🛢️ Trop riche (trop de carburant)</h3><ul class="bl">';
     for (var r = 0; r < c.riche.length; r++) h += '<li><span class="li-txt">' + esc(c.riche[r]) + '</span></li>';
     h += '</ul><h3 class="qq">🌡️ Trop pauvre (pas assez de carburant)</h3><ul class="bl">';
@@ -2146,7 +2172,7 @@ D.NOTICE_PHOTOS = {
     for (var al = 0; al < c.altitudes.length; al++) h += '<div class="spec"><span class="k">' + esc(c.altitudes[al][0]) + '</span><span class="v">' + esc(c.altitudes[al][1]) + '</span></div>';
     h += '</div>';
     h += '<div class="note">📱 ' + esc(c.mywaterax) + '</div>';
-    if (c.imgApp) h += '<div class="drawing" title="Toucher pour agrandir"><img src="' + c.imgApp + '" alt="Application MyWATERAX Pump Dashboard"></div><div class="zhint">👆 MyWATERAX Pump Dashboard (Watson Edition) — touche pour agrandir</div>';
+    if (c.imgApp) h += '<div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir la photo"><img src="' + c.imgApp + '" alt="Application MyWATERAX Pump Dashboard"></div><div class="zhint">👆 MyWATERAX Pump Dashboard (Watson Edition) — touche pour agrandir</div>';
     h += '<div class="note key">⚠️ ' + esc(c.persiste) + '</div>';
     h += '<p class="src">Source : ' + esc(c.source) + '</p>';
     return h;
@@ -2290,7 +2316,7 @@ D.NOTICE_PHOTOS = {
     h += '</ul></div>';
 
     h += '<div class="card"><h3 class="st"><span>🎯</span> Guidage hélicoptère — signes STANAG</h3>';
-    h += '<div class="drawing" title="Toucher pour agrandir">' + SVGS.signes() + '</div><div class="zhint">👆 Touche le dessin pour l\'agrandir</div>';
+    h += '<div class="drawing" title="Toucher pour agrandir" role="button" tabindex="0" aria-label="Agrandir le schéma">' + SVGS.signes() + '</div><div class="zhint">👆 Touche le dessin pour l\'agrandir</div>';
     h += '<div class="chips">';
     for (var code in SIGNES) h += '<span class="chip"><b class="signe-code">' + esc(code) + '</b> — ' + esc(SIGNES[code]) + '</span>';
     h += '</div></div>';
@@ -2315,11 +2341,22 @@ D.NOTICE_PHOTOS = {
     ];
   }
 
+  // v13 : remet le scroll en haut lors d'un changement d'onglet ou de pompe.
+  // Jamais appelé dans toggleCheck : cocher une étape ne doit pas faire remonter la page.
+  function scrollTop() {
+    try {
+      if (typeof window !== "undefined" && window && typeof window.scrollTo === "function") {
+        window.scrollTo(0, 0);
+      }
+    } catch (e) {}
+  }
+
   function setTab(id) {
     APP.tab = id;
     APP.ui.last = id;
     saveUI();
     render();
+    scrollTop();
   }
 
   function render() {
@@ -2328,7 +2365,7 @@ D.NOTICE_PHOTOS = {
     var tabs = tabsDef();
     var bar = '<nav class="tabbar">';
     for (var i = 0; i < tabs.length; i++) {
-      bar += '<button type="button" class="tab' + (APP.tab === tabs[i].id ? ' active' : '') + '" data-tab="' + tabs[i].id + '"><span class="tab-ico">' + tabs[i].ico + '</span><span class="tab-lab">' + tabs[i].lab + '</span></button>';
+      bar += '<button type="button" class="tab' + (APP.tab === tabs[i].id ? ' active' : '') + '" data-tab="' + tabs[i].id + '"' + (APP.tab === tabs[i].id ? ' aria-current="page"' : '') + '><span class="tab-ico">' + tabs[i].ico + '</span><span class="tab-lab">' + tabs[i].lab + '</span></button>';
     }
     bar += '</nav>';
     var body = "";
@@ -2452,9 +2489,18 @@ D.NOTICE_PHOTOS = {
     for (var i = 0; i < drs.length; i++) (function (d) {
       if (d.addEventListener && !d.getAttribute("data-zoom-ok")) {
         try { d.setAttribute("data-zoom-ok", "1"); } catch (e) {}
-        d.addEventListener("click", function () {
+        var activate = function () {
           var svgEl = d.querySelector ? d.querySelector("svg") : null;
           openZoom(svgEl && svgEl.outerHTML ? svgEl.outerHTML : d.innerHTML);
+        };
+        d.addEventListener("click", activate);
+        // v13 : les schémas/photos sont focusables (tabindex="0"), activation au clavier.
+        d.addEventListener("keydown", function (ev) {
+          var k = ev && ev.key;
+          if (k === "Enter" || k === " " || k === "Spacebar") {
+            if (ev.preventDefault) ev.preventDefault();
+            activate();
+          }
         });
       }
     })(drs[i]);
@@ -2500,7 +2546,11 @@ D.NOTICE_PHOTOS = {
     for (var m = 0; m < D.modules.length; m++) if (D.modules[m].id === tk) return D.modules[m].sections.length + 1;
     var docs = [D.reflexe, D.grue];
     for (var d = 0; d < docs.length; d++) {
-      if (docs[d].id === tk) return docs[d].phases.length + (docs[d].obs ? 1 : 0) + (docs[d].quiz ? 1 : 0);
+      if (docs[d].id === tk) {
+        // v13 : le bloc photos (NOTICE_PHOTOS) est un accordéon à part entière.
+        var photos = (D.NOTICE_PHOTOS && D.NOTICE_PHOTOS[docs[d].id]) ? 1 : 0;
+        return docs[d].phases.length + (docs[d].obs ? 1 : 0) + (docs[d].quiz ? 1 : 0) + photos;
+      }
     }
     return 8;
   }
