@@ -1,4 +1,4 @@
-// test-harness.js — Formation DIH v11 — harnais de tests
+// test-harness.js — DIH Formation & Inter v12 — harnais de tests
 // Usage : node test-harness.js (à la racine du dépôt)
 // Vérifie : structure index.html, cœur de données, rendu app, interactions,
 // checklists, quiz, persistance, accordéons v3, PWA (sw/manifest/version/workflow), icônes.
@@ -43,16 +43,20 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("structure: apple-touch-icon", index.indexOf("apple-touch-icon") !== -1);
   ok("structure: div#app", index.indexOf('id="app"') !== -1);
   ok("structure: div#badge", index.indexOf('id="badge"') !== -1);
-  ok("structure: 2 blocs script équilibrés", (index.match(/<script>/g) || []).length === 2 && (index.match(/<\/script>/g) || []).length === 2);
+  ok("structure: 3 blocs script équilibrés (thème + cœur + app)", (index.match(/<script>/g) || []).length === 3 && (index.match(/<\/script>/g) || []).length === 3);
   ok("structure: pas de mojibake UTF-8", index.indexOf("Ã") === -1 && index.indexOf("Â") === -1);
-  ok("structure: titre Formation DIH", index.indexOf("Formation DIH") !== -1);
+  ok("structure: titre DIH — Formation & Inter", index.indexOf("DIH — Formation") !== -1);
+  ok("v12: early script thème (dih-theme-v1)", index.indexOf("dih-theme-v1") !== -1 && index.indexOf("data-theme") !== -1);
+  ok("v12: css thème clair présent", index.indexOf('html[data-theme="light"]') !== -1);
+  ok("v12: bouton thème (themebtn)", index.indexOf(".themebtn") !== -1);
+  ok("v12: tabbar 7 colonnes", index.indexOf("repeat(7, 1fr)") !== -1);
   ok("structure: PATRACDR présent", index.indexOf("PATRACDR") !== -1);
   ok("structure: DPIF présent", index.indexOf("DPIF") !== -1);
   ok("structure: téléphone adjudant", index.indexOf("06 32 87 16 70") !== -1);
   ok("structure: clé N°23 retirée", index.indexOf("N°23") === -1);
   ok("v6: base 18px", index.indexOf("html { font-size: 18px; }") !== -1);
   ok("v6: interligne 1.58", index.indexOf("line-height: 1.58") !== -1);
-  ok("v7: onglets agrandis (icônes 1.75rem, labels 0.74rem)", index.indexOf(".tab-ico { font-size: 1.75rem") !== -1 && index.indexOf("font-size: 0.74rem; font-weight: 700; cursor: pointer;") !== -1);
+  ok("v12: onglets 7 — icônes 1.5rem, labels 0.66rem", index.indexOf(".tab-ico { font-size: 1.5rem") !== -1 && index.indexOf("font-size: 0.66rem; font-weight: 700; cursor: pointer;") !== -1);
   ok("v7: css zoom dessins (overlay + pinch)", index.indexOf(".zoombox") !== -1 && index.indexOf("touch-action: none") !== -1);
   ok("structure: BIP LONG", index.indexOf("BIP LONG") !== -1);
   ok("structure: STANAG", index.indexOf("STANAG") !== -1);
@@ -79,15 +83,22 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   var fetchCalls = [];
   var fetch = function (url, opts) {
     fetchCalls.push(url);
-    return Promise.resolve({ json: function () { return Promise.resolve({ app: "formation-dih", version: "v11", date: "2026-10-06" }); } });
+    return Promise.resolve({ json: function () { return Promise.resolve({ app: "formation-dih", version: "v12", date: "2026-12-23" }); } });
   };
   var APP_EL = { innerHTML: "", querySelectorAll: function (sel) { return QSA(this.innerHTML, sel.slice(1, -1)); } };
   var BADGE_EL = { textContent: "💾 Hors ligne" };
   var listeners = { dom: null, clicks: [] };
+  var documentElement = {
+    attrs: {},
+    setAttribute: function (k, v) { this.attrs[k] = String(v); },
+    getAttribute: function (k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; }
+  };
   var document = {
     readyState: "complete",
+    documentElement: documentElement,
     addEventListener: function (evt, cb) { if (evt === "DOMContentLoaded") listeners.dom = cb; },
-    getElementById: function (id) { return id === "app" ? APP_EL : (id === "badge" ? BADGE_EL : null); }
+    getElementById: function (id) { return id === "app" ? APP_EL : (id === "badge" ? BADGE_EL : null); },
+    querySelector: function (sel) { return null; }
   };
   var win = { location: { href: "https://jeffbuzz060684.github.io/formation-dih/" } };
   var window = win; win.window = win;
@@ -109,11 +120,18 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   var scripts = [];
   var sre = /<script>([\s\S]*?)<\/script>/g, sm;
   while ((sm = sre.exec(index)) !== null) scripts.push(sm[1]);
-  ok("eval: 2 scripts extraits", scripts.length === 2);
+  ok("eval: 3 scripts extraits (thème + cœur + app)", scripts.length === 3);
+
+  var coreSrc = null, appSrc = null;
+  scripts.forEach(function (s) {
+    if (s.indexOf("var D =") !== -1) coreSrc = s;
+    if (s.indexOf("__DIH_APP") !== -1) appSrc = s;
+  });
+  ok("eval: cœur et app identifiés", coreSrc !== null && appSrc !== null);
 
   var evalErr = null;
-  try { eval(scripts[0]); eval(scripts[1]); } catch (e) { evalErr = e; }
-  ok("eval: cœur + app évalués sans erreur", evalErr === null);
+  try { eval(scripts[0]); eval(coreSrc); eval(appSrc); } catch (e) { evalErr = e; }
+  ok("eval: thème + cœur + app évalués sans erreur", evalErr === null);
   if (evalErr) ok("eval: détail " + evalErr.message, false);
 
   // ============================================================
@@ -202,7 +220,11 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("app: __DIH_APP exposé", typeof A === "object" && A !== null);
   ok("app: onglet initial accueil", A.APP.tab === "accueil");
   ok("app: accueil rendu (objectifs)", APP_EL.innerHTML.indexOf("Objectifs de la formation") !== -1);
-  ok("app: 12 boutons data-tab (6 tabbar + 1 inline + 5 accès rapides)", cnt(APP_EL.innerHTML, /data-tab="/g) === 12);
+  ok("app: 13 boutons data-tab (7 tabbar + 1 inline + 5 accès rapides)", cnt(APP_EL.innerHTML, /data-tab="/g) === 13);
+  ok("v12: 7 onglets dans la tabbar", cnt(APP_EL.innerHTML, /class="tab[ "]/g) === 7);
+  ok("v12: onglet Inter présent", APP_EL.innerHTML.indexOf('data-tab="intervention"') !== -1);
+  ok("v12: titre topbar renommé", APP_EL.innerHTML.indexOf("DIH — Formation") !== -1);
+  ok("v12: bouton thème ☀️ en dark par défaut", APP_EL.innerHTML.indexOf("data-theme-toggle") !== -1 && APP_EL.innerHTML.indexOf("☀️") !== -1);
   ok("app: onglet actif accueil", APP_EL.innerHTML.indexOf('class="tab active" data-tab="accueil"') !== -1);
   ok("app: hero FORATION DIH", APP_EL.innerHTML.indexOf("🎓 " + D.accueil.titre) !== -1);
   ok("app: motopompes intégrées (bouton onglet)", APP_EL.innerHTML.indexOf('data-tab="motopompes"') !== -1 && APP_EL.innerHTML.indexOf("Motopompes intégrées") !== -1);
@@ -312,13 +334,13 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   // ============================================================
   await null; await null; await null; await null;
   ok("badge: fetch version.json", fetchCalls.length >= 1 && fetchCalls[0] === "version.json");
-  ok("badge: texte 💾 Hors ligne · v11", BADGE_EL.textContent === "💾 Hors ligne · v11");
-  ok("badge: APP.version v11", A.APP.version === "v11");
+  ok("badge: texte 💾 Hors ligne · v12", BADGE_EL.textContent === "💾 Hors ligne · v12");
+  ok("badge: APP.version v12", A.APP.version === "v12");
 
   // ============================================================
   // 9. PERSISTANCE (ré-éval = rechargement)
   // ============================================================
-  eval(scripts[1]);
+  eval(appSrc);
   var A2 = win.__DIH_APP;
   A2.setTab("reflexe");
   ok("persistance: quiz restauré 1/5", APP_EL.innerHTML.indexOf("1/5") !== -1);
@@ -332,7 +354,7 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   // 10. PWA — sw, manifest, version, workflow, icône
   // ============================================================
   var sw = slurp("sw.js");
-  ok("sw: cache formation-dih-v11", sw.indexOf('"formation-dih-v11"') !== -1);
+  ok("sw: cache formation-dih-v12", sw.indexOf('"formation-dih-v12"') !== -1);
   ok("sw: shell index.html", sw.indexOf('"./index.html"') !== -1);
   ok("sw: shell manifest + icon svg", sw.indexOf('"./manifest.webmanifest"') !== -1 && sw.indexOf('"./icon.svg"') !== -1);
   ok("sw: shell icônes PNG", sw.indexOf("icon-192.png") !== -1 && sw.indexOf("icon-512.png") !== -1);
@@ -341,8 +363,8 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   ok("sw: network-first navigation + fallback cache", sw.indexOf('e.request.mode === "navigate"') !== -1 && sw.indexOf("caches.match") !== -1);
 
   var manifest = JSON.parse(slurp("manifest.webmanifest"));
-  ok("manifest: name Formation DIH", manifest.name.indexOf("Formation DIH") !== -1);
-  ok("manifest: short_name", manifest.short_name === "Formation DIH");
+  ok("manifest: name DIH — Formation & Inter", manifest.name.indexOf("DIH — Formation & Inter") !== -1);
+  ok("manifest: short_name DIH F&I", manifest.short_name === "DIH F&I");
   ok("manifest: standalone", manifest.display === "standalone");
   ok("manifest: start_url ./", manifest.start_url === "./");
   ok("manifest: scope ./", manifest.scope === "./");
@@ -353,9 +375,9 @@ function cnt(html, re) { return (html.match(re) || []).length; }
 
   var version = JSON.parse(slurp("version.json"));
   ok("version: app formation-dih", version.app === "formation-dih");
-  ok("version: v11", version.version === "v11");
+  ok("version: v12", version.version === "v12");
   ok("v8: footer sources retiré", index.indexOf("Contenu extrait") === -1 && index.indexOf("<footer>") === -1);
-  ok("version: date", version.date === "2026-10-06");
+  ok("version: date", version.date === "2026-12-23");
 
   var yml = slurp(".github/workflows/pages.yml");
   ok("yml: push main", yml.indexOf("branches: [main]") !== -1);
@@ -516,6 +538,47 @@ function cnt(html, re) { return (html.match(re) || []).length; }
   A2.zoomAction("close");
   ok("v7: zoom fermé", A2.zoomState().open === false);
   ok("v7: hint dessin rendu (zhint)", index.indexOf("zhint") !== -1 && index.indexOf("Touche le dessin") !== -1);
+
+  // ============================================================
+  // 14. V12 — ONGLET INTERVENTION + THÈME CLAIR/SOMBRE
+  // ============================================================
+  A2.resetChecks("mp-mark3", 0); // la section 12 avait coché 1 étape MARK 3
+  A2.setTab("intervention");
+  ok("v12 inter: rendu INTERVENTION", APP_EL.innerHTML.indexOf("INTERVENTION") !== -1);
+  ok("v12 inter: 2 accès rapides (réflexe + grue)", cnt(APP_EL.innerHTML, /class="quick"/g) === 2);
+  ok("v12 inter: 4 sous-onglets pompes", cnt(APP_EL.innerHTML, /data-pump="/g) === 4);
+  ok("v12 inter: MARK 3 par défaut + carburant Aspen", APP_EL.innerHTML.indexOf("MARK 3 WATSON") !== -1 && APP_EL.innerHTML.indexOf("ASPEN 2") !== -1);
+  ok("v12 inter: checklist démarrage 0/8", APP_EL.innerHTML.indexOf("0/8") !== -1);
+  ok("v12 inter: bouton notice complète", APP_EL.innerHTML.indexOf("Notice complète") !== -1 && APP_EL.innerHTML.indexOf('data-tab="motopompes"') !== -1);
+  ok("v12 inter: règles carburant affichées", APP_EL.innerHTML.indexOf("à ne jamais confondre") !== -1 && APP_EL.innerHTML.indexOf("essence Super (pas de mélange)") !== -1);
+  ok("v12 inter: 14 signes STANAG en chips", cnt(APP_EL.innerHTML, /signe-code/g) === 14);
+  ok("v12 inter: schéma signes + hint zoom", APP_EL.innerHTML.indexOf("STANAG") !== -1 && APP_EL.innerHTML.indexOf("Touche le dessin") !== -1);
+  ok("v12 inter: rappel terrain", APP_EL.innerHTML.indexOf("Aide-mémoire de terrain") !== -1);
+  A2.setPump("tohatsu");
+  ok("v12 inter: TOHATSU sélectionné — 0/5", APP_EL.innerHTML.indexOf("TOHATSU VE 1500") !== -1 && APP_EL.innerHTML.indexOf("0/5") !== -1);
+  ok("v12 inter: carburant TOHATSU Super sans mélange", APP_EL.innerHTML.indexOf("ESSENCE SUPER") !== -1);
+  A2.toggleCheck("mp-tohatsu", 0, 0);
+  ok("v12 inter: check 1/5 persisté (clé mp-tohatsu-0)", APP_EL.innerHTML.indexOf("1/5") !== -1 && lsStore["dih-checks-v1"].indexOf("mp-tohatsu-0") !== -1);
+  A2.setTab("motopompes");
+  ok("v12 inter→pompes: checklist TOHATSU partagée 1/5", APP_EL.innerHTML.indexOf("1/5") !== -1);
+  A2.resetChecks("mp-tohatsu", 0);
+  A2.setPump("mark3");
+
+  ok("v12 thème: dark par défaut", A2.APP.theme === "dark");
+  ok("v12 thème: API toggleTheme exposée", typeof A2.toggleTheme === "function");
+  A2.toggleTheme();
+  ok("v12 thème: toggle → light", A2.APP.theme === "light");
+  ok("v12 thème: persisté dih-theme-v1=light", lsStore["dih-theme-v1"] === "light");
+  ok("v12 thème: data-theme=light sur <html>", documentElement.getAttribute("data-theme") === "light");
+  ok("v12 thème: bouton 🌙 en light", APP_EL.innerHTML.indexOf("🌙") !== -1);
+  A2.toggleTheme();
+  ok("v12 thème: re-toggle → dark + ☀️", A2.APP.theme === "dark" && documentElement.getAttribute("data-theme") === "dark" && APP_EL.innerHTML.indexOf("☀️") !== -1);
+  lsStore["dih-theme-v1"] = "light";
+  eval(appSrc);
+  var A3 = win.__DIH_APP;
+  ok("v12 thème: light restauré au rechargement", A3.APP.theme === "light");
+  A3.toggleTheme();
+  ok("v12 thème: retour dark final", A3.APP.theme === "dark");
 
   // ============================================================
   // RAPPORT

@@ -1,7 +1,7 @@
 {
-  "name": "Formation DIH — BMPM",
-  "short_name": "Formation DIH",
-  "description": "Formation DIH : équipier, chef d'équipe, fiche réflexe N°1, grue CM + notices des 4 motopompes (MARK 3, TOHATSU VE 1500, EFP-500-FL, FYR PAK) — BMPM / SOS HELI",
+  "name": "DIH — Formation & Inter — BMPM",
+  "short_name": "DIH F&I",
+  "description": "DIH Formation & Inter : formation équipier/chef d'équipe + aide-mémoire intervention (fiche réflexe N°1, grue CM, démarrage des 4 motopompes, signes STANAG) — BMPM / SOS HELI",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
